@@ -206,7 +206,7 @@ function waitingItems(list){
     ${w.kpi?`<span class="chip k">מזיז: ${kpiName(w.kpi)}</span>`:""}<span class="chip">${esc(deptName(w.dept))}</span>
     ${w.due?`<span class="chip ${w.due<=today()?"d":""}">עד ${fmtDate(w.due)}</span>`:""}
     ${w.link?(/^https?:/.test(w.link)?`<a class="chip" href="${esc(w.link)}" target="_blank" rel="noopener">פתיחה ↗</a>`:""):""}</div></div>
-    <div class="acts"><button class="ok" data-a="done">עשיתי</button><button data-a="snooze">מחר</button><button data-a="drop">לא רלוונטי</button></div></div>`).join("")}</div>`;
+    <div class="acts"><button class="ok" data-a="done">${w.on_done_kpi?"התקיימה ✔":"עשיתי"}</button><button data-a="snooze">מחר</button><button data-a="drop">לא רלוונטי</button></div></div>`).join("")}</div>`;
 }
 function home(){
   const t=today();
@@ -261,8 +261,11 @@ function wire(){
     const id=+b.closest("[data-w]").dataset.w, a=b.dataset.a, w=S.waiting.find(x=>x.id===id);
     const patch=a==="snooze"?{snoozed_until:addDays(today(),1),snooze_count:(w.snooze_count||0)+1}:{status:a==="done"?"done":"dropped",closed_at:new Date().toISOString()};
     const {error}=await sb.from("waiting").update(patch).eq("id",id); if(error)return toast("שגיאה: "+error.message);
+    let moved=false;
+    if(a==="done"&&w.on_done_kpi){const r=await sb.rpc("add_kpi",{p_kpi:w.on_done_kpi,p_delta:1,p_note:w.title});
+      if(!r.error){const k=S.kpis.find(x=>x.id===w.on_done_kpi);if(k)k.current=r.data;moved=true}}
     if(a==="snooze") Object.assign(w,patch); else S.waiting=S.waiting.filter(x=>x.id!==id);
-    toast(a==="done"?"יפה ✔":a==="snooze"?"עבר למחר":"הוסר"); route();
+    toast(moved?`יפה ✔ ${kpiName(w.on_done_kpi)} +1`:a==="done"?"יפה ✔":a==="snooze"?"עבר למחר":"הוסר"); route();
   });
   document.querySelectorAll(".plus").forEach(b=>b.onclick=async()=>{
     if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="בטוח? +1";setTimeout(()=>{b.classList.remove("sure");b.textContent="+1"},3000);return}
