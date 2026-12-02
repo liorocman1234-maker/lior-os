@@ -6,7 +6,13 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#0B1020">
 <title>מערכת ההפעלה · ליאור</title>
-<link rel="icon" href="assets/logo.png">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="מערכת">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -87,6 +93,10 @@ th{color:var(--muted);font-weight:500;font-size:12px}
 .login .qr img{height:180px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
+.hero{background:linear-gradient(135deg,#1B2A4A,#131B31);border:1px solid #4a4330;border-radius:18px;padding:16px 16px 14px;margin-top:14px}
+.hero .lbl{font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.3px}
+.hero p.tt{font-size:19px;font-weight:700;margin:6px 0 4px;line-height:1.35}
+.hero .acts{flex-direction:row;margin-top:12px}.hero .acts button{flex:1;padding:11px 10px;font-size:15px}
 .funnel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px}
 .funnel b{color:var(--gold);font-size:18px}.funnel i{color:var(--muted);font-style:normal}
 .search{position:relative;margin-top:14px}.search input{width:100%;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font:inherit}
@@ -180,9 +190,13 @@ function kpiState(k){
 function rank(w){
   const t=today(); if(w.snoozed_until&&w.snoozed_until>t) return -1;
   const k=S.kpis.find(x=>x.id===w.kpi); let s=0;
-  if(k){s+=40; if(!kpiState(k).ok) s+=60}
-  if(w.due){ if(w.due<=t) s+=50; else if(w.due<=addDays(t,3)) s+=20; }
-  if(w.dept===2) s+=5;
+  if(k){s+=20; if(!kpiState(k).ok) s+=60}            // moves a number (more if that number is behind)
+  if(w.due){
+    if(w.due<=t) s+=70;                               // today or overdue
+    else if(w.due<=addDays(t,3)) s+=30;               // in the next 3 days
+    else if(w.due>addDays(t,14)) s-=40;               // far away: not now
+  }
+  if(w.on_done_kpi && w.due===t) s+=30;               // a call/session happening today
   return s;
 }
 const deptName=id=>S.depts.find(d=>d.id===id)?.name||"";
@@ -225,7 +239,7 @@ function searchWire(){const q=$("#q");if(!q)return;q.oninput=()=>{const t=q.valu
 function home(){
   const t=today();
   const ranked=S.waiting.map(w=>({w,s:rank(w)})).filter(x=>x.s>=0).sort((a,b)=>(b.s-a.s)||((a.w.due||"9")>(b.w.due||"9")?1:-1)).map(x=>x.w);
-  const top=ranked.slice(0,5);
+  const top=ranked.slice(0,6);
   let last=null; try{last=localStorage.getItem("os_seen")}catch(e){}
   const since=last?new Date(last):new Date(Date.now()-864e5);
   const feed=S.runs.filter(r=>new Date(r.created_at)>since).slice(0,8);
@@ -233,9 +247,11 @@ function home(){
   const failed=S.tools.filter(x=>x.last_status==="fail");
   frame("home",`
   ${stale.length||failed.length?`<h2>דורש תשומת לב</h2><div class="red">${[...failed.map(x=>`${esc(x.name)}: הריצה האחרונה נכשלה`),...stale.map(x=>`${esc(x.name)}: לא רץ בזמן (${ago(x.last_run_at)})`)].join("<br>")}</div>`:""}
+  ${top.length?`<div class="hero" data-w="${top[0].id}"><div class="lbl">★ הדבר הכי חשוב עכשיו</div><p class="tt">${esc(top[0].title)}</p><div class="chips">${top[0].kpi?`<span class="chip k">מזיז: ${kpiName(top[0].kpi)}</span>`:""}${top[0].due?`<span class="chip ${top[0].due<=today()?"d":""}">עד ${fmtDate(top[0].due)}</span>`:""}${top[0].link&&/^https?:/.test(top[0].link)?`<a class="chip" href="${esc(top[0].link)}" target="_blank" rel="noopener">פתיחה ↗</a>`:""}</div>
+  <div class="acts"><button class="ok" data-a="done">${top[0].on_done_kpi?"התקיימה ✔":"עשיתי"}</button><button data-a="snooze">מחר</button><button data-a="drop">לא רלוונטי</button></div></div>`:""}
   <div class="search"><input id="q" placeholder="פתח לי... (שם של כלי, קובץ או חדר)" autocomplete="off"><div class="sres" id="sres"></div></div>
   <h2>4 המספרים <small>יעד 1.1.2027</small></h2>${kpiCards()}${funnelStrip()}
-  <h2>מה מחכה לך היום <small>${top.length} מתוך ${ranked.length}, לפי מה שמזיז מספר</small></h2>${waitingItems(top)}
+  <h2>ואחר כך <small>${Math.max(0,top.length-1)} הבאים מתוך ${ranked.length}, לפי מה שמזיז מספר</small></h2>${waitingItems(top.slice(1))}
   <div class="add"><input id="nt" placeholder="להוסיף משהו שמחכה לך..."><select id="nd">${S.depts.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select><button id="na">הוספה</button></div>
   <h2>מה המערכת עשתה לבד <small>${last?"מאז הכניסה הקודמת":"ב-24 השעות האחרונות"}</small></h2>
   <div class="list feed">${feed.length?feed.map(r=>`<div class="item"><span class="dot ${r.status==="fail"?"f":""}"></span><div class="t"><p>${esc(S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)}: ${esc(r.summary||"")}</p><span class="muted">${ago(r.created_at)}</span></div>${r.link&&/^https?:/.test(r.link)?`<a href="${esc(r.link)}" target="_blank" rel="noopener">↗</a>`:""}</div>`).join(""):`<p class="muted">עוד לא נכנסו ריצות. כל כלי שמחובר ל-os_log יופיע כאן.</p>`}</div>
