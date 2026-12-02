@@ -27,7 +27,7 @@ nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:non
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs a{white-space:nowrap;padding:7px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:14px}
 nav.tabs a.on{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:700}
-h2{font-size:20px;font-weight:900;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+h2{font-size:20px;font-weight:900;margin:22px 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
 h2 small{font-size:13px;font-weight:400;color:var(--muted)}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
@@ -192,7 +192,7 @@ const kpiName=id=>({center_dates:"תאריכים במרכזים",hitech:"היי�
 function frame(active,body){
   app.innerHTML=`<header><div class="wrap"><a href="#home"><img src="assets/logo.png" alt="ליאור רוכמן"></a>
   <div class="days"><b>${daysLeft()}</b><span>ימים ל-1.1</span></div></div></header>
-  <div class="wrap"><nav class="tabs"><a href="#home" class="${active==="home"?"on":""}">בית</a>
+  <div class="wrap"><nav class="tabs"><a href="#home" class="${active==="home"?"on":""}">בית</a><a href="#sunday" class="${active==="sunday"?"on":""}">ראשון ☀</a>
   ${S.depts.map(d=>`<a href="#d/${d.id}" class="${active==d.id?"on":""}">${d.name}</a>`).join("")}</nav>
   ${body}
   <div class="foot"><span>מערכת ההפעלה · גרסה 1</span><button id="out">יציאה</button></div></div>`;
@@ -269,7 +269,29 @@ function dept(id){
   <h2>היסטוריה</h2><div class="list feed">${runs.length?runs.map(r=>`<div class="item"><span class="dot ${r.status==="fail"?"f":""}"></span><div class="t"><p>${esc(S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)}: ${esc(r.summary||"")}</p><span class="muted">${new Date(r.created_at).toLocaleString("he-IL",{dateStyle:"short",timeStyle:"short"})}</span></div></div>`).join(""):`<p class="muted">עוד אין ריצות במדור.</p>`}</div>`);
   wire();
 }
-function route(){const h=location.hash||"#home";const m=h.match(/^#d\/(\d)/);m?dept(+m[1]):home();window.scrollTo(0,0)}
+function sunday(){
+  const t=today(), wk=new Date(Date.now()-7*864e5);
+  const stuck=S.waiting.filter(w=>(w.snooze_count||0)>=2||(w.due&&w.due<addDays(t,-3)));
+  const calls=S.waiting.filter(w=>w.source==="org-room"&&w.due&&w.due<=addDays(t,6)).sort((a,b)=>a.due>b.due?1:-1);
+  const runs=S.runs.filter(r=>new Date(r.created_at)>wk), fails=runs.filter(r=>r.status==="fail");
+  const health=S.runs.find(r=>r.tool_id==="os-health");
+  const kRows=S.kpis.map(k=>{const st=kpiState(k);return `<tr><td><b>${esc(k.label)}</b></td><td>${k.current} מתוך ${k.target}</td><td style="color:${st.ok?"var(--green)":"var(--red)"}">${st.done?"הושג":st.ok?"במסלול":"מאחור"}</td><td>השבוע צריך: <b>${st.need}</b></td></tr>`}).join("");
+  frame("sunday",`
+  <h2>הסקירה של ראשון <small>15 דקות · ${new Date().toLocaleDateString("he-IL")}</small></h2>
+  <div class="tools-wrap"><table><thead><tr><th>מספר</th><th>איפה אני</th><th>מצב</th><th>השבוע</th></tr></thead><tbody>${kRows}</tbody></table></div>
+  ${funnelStrip()}
+  <h2>1. מה תקוע <small>נדחה פעמיים ומעלה, או באיחור של 3 ימים ומעלה</small></h2>${waitingItems(stuck)}
+  <h2>2. שעת טלפונים למרכזים <small>כל מי שצריך לחזור אליו השבוע (${calls.length})</small></h2>${waitingItems(calls)}
+  <h2>3. איך רצו הכלים השבוע</h2>
+  <div class="nums"><div><b>${runs.length}</b><span>ריצות ב-7 ימים</span></div><div><b style="color:${fails.length?"var(--red)":"var(--gold)"}">${fails.length}</b><span>נכשלו</span></div><div><b>${S.waiting.length}</b><span>פתוחים אצלך</span></div></div>
+  ${fails.length?`<div class="red" style="margin-top:10px">${fails.slice(0,6).map(r=>esc((S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)+": "+(r.summary||""))).join("<br>")}</div>`:""}
+  <p class="muted" style="margin-top:8px">${health?esc(health.summary)+" · "+ago(health.created_at):"בדיקת הבריאות רצה בראשון בבוקר"}</p>
+  <h2>4. סיום</h2><button class="btn" id="sdone">סיימתי את הסקירה</button>`);
+  wire();
+  $("#sdone").onclick=async()=>{const {error}=await sb.from("runs").insert({tool_id:"sunday-review",dept:7,status:"ok",summary:"סקירת ראשון הושלמה"});
+    if(error)return toast("שגיאה: "+error.message);toast("נרשם ✔ שבוע טוב");};
+}
+function route(){const h=location.hash||"#home";const m=h.match(/^#d\/(\d)/);h==="#sunday"?sunday():m?dept(+m[1]):home();window.scrollTo(0,0)}
 
 // ---------- actions ----------
 function wire(){
