@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0B1020">
+<title>מערכת ההפעלה · ליאור</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1020;--card:#131B31;--card2:#18223D;--line:#26324F;--text:#F4EFE2;--muted:#A9B0C2;--gold:#E2C374;--gold2:#C9A24A;--green:#5FBF8F;--red:#E0707A;--navy:#1B2A4A}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:Heebo,Arial,sans-serif;font-size:16px;line-height:1.45;min-height:100vh;padding-bottom:40px}
+a{color:var(--gold);text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:rgba(11,16,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;height:64px}
+header img{height:38px}
+header .days{margin-inline-start:auto;text-align:left;line-height:1.1}
+header .days b{font-size:28px;font-weight:900;color:var(--gold)}
+header .days span{display:block;font-size:12px;color:var(--muted)}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{white-space:nowrap;padding:7px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:14px}
+nav.tabs a.on{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:700}
+h2{font-size:20px;font-weight:900;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+h2 small{font-size:13px;font-weight:400;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--st)}
+.kpi .l{font-size:13px;color:var(--muted)}
+.kpi .n{font-size:34px;font-weight:900;line-height:1.1;margin:4px 0}
+.kpi .n small{font-size:16px;color:var(--muted);font-weight:500}
+.kpi .w{font-size:13px;color:var(--st)}
+.kpi .bar{height:6px;background:var(--line);border-radius:6px;margin-top:8px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:var(--st)}
+.kpi button.plus{position:absolute;top:10px;left:10px;background:var(--card2);color:var(--gold);border:1px solid var(--line);padding:3px 10px;font-size:14px}
+.kpi button.plus.sure{background:var(--gold);color:var(--bg);font-weight:700}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.item .t{flex:1;min-width:0}
+.item .t p{font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+.chip.k{color:var(--gold);border-color:#4a4330}
+.chip.d{color:var(--red);border-color:#5a2f37}
+.acts{display:flex;flex-direction:column;gap:6px}
+.acts button{font-size:13px;padding:6px 10px;background:var(--card2);color:var(--text);border:1px solid var(--line);white-space:nowrap}
+.acts button.ok{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:700}
+@media(max-width:560px){.item{flex-direction:column}.acts{flex-direction:row;width:100%}.acts button{flex:1}}
+.feed .item{padding:10px 12px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none}
+.dot.f{background:var(--red)}.dot.n{background:var(--line)}
+.muted{color:var(--muted);font-size:13px}
+.depts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dept{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--text)}
+.dept b{display:block;font-size:17px}
+.dept span{font-size:13px;color:var(--muted)}
+.red{background:#2a1520;border:1px solid #5a2f37;border-radius:14px;padding:12px 14px;color:#f3c7cc;font-size:14px}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input,.add select,.login input{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font:inherit;min-width:0}
+.add input{flex:1}
+.add button,.btn{background:var(--gold);color:var(--bg);font-weight:700;padding:10px 16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px}
+.tools-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+@media(max-width:640px){.tools-wrap thead{display:none}.tools-wrap tr{display:block;border-bottom:1px solid var(--line);padding:8px 4px}.tools-wrap td{display:block;border:0;padding:2px 8px}.tools-wrap td.hm{display:none}}
+.path{font-size:12px;color:var(--muted);word-break:break-all;cursor:copy}
+.rooms{display:flex;gap:8px;flex-wrap:wrap}
+.rooms a{background:var(--card2);border:1px solid #4a4330;border-radius:12px;padding:10px 14px;color:var(--gold);font-weight:500}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.nums div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.nums b{display:block;font-size:28px;font-weight:900;color:var(--gold)}
+.nums span{font-size:13px;color:var(--muted)}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px}
+.login img{height:70px;margin:0 auto}
+.login h1{font-size:22px}
+.login input{text-align:center;font-size:22px;letter-spacing:6px}
+.login .qr{background:#fff;border-radius:12px;padding:10px;margin:0 auto}
+.login .qr img{height:180px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.foot{margin-top:28px;display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.foot button{background:none;color:var(--muted);text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL="https://fxiqoznblqcjpsrtglbj.supabase.co", SB_KEY="sb_publishable_l-YoM-gSQv12MlUvdCZbEQ_WFoZHTTj";
+const OWNER="liorocman1234@gmail.com";
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)};
+const END=new Date("2027-01-01T00:00:00+02:00"), START=new Date("2026-11-15T00:00:00+02:00");
+const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"});
+const addDays=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.toLocaleDateString("en-CA")};
+const daysLeft=()=>Math.max(0,Math.ceil((END-new Date())/864e5));
+const fmtDate=d=>d?d.slice(8,10)+"."+d.slice(5,7):"";
+function ago(ts){if(!ts)return"עוד לא רץ";const m=(Date.now()-new Date(ts))/6e4;if(m<60)return`לפני ${Math.max(1,Math.round(m))} דק'`;const h=m/60;if(h<24)return`לפני ${Math.round(h)} שע'`;const d=h/24;return d<2?"אתמול":`לפני ${Math.round(d)} ימים`}
+let S={depts:[],kpis:[],waiting:[],tools:[],runs:[]};
+
+// ---------- auth ----------
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session) return loginView();
+  if(session.user.email!==OWNER){await sb.auth.signOut();return loginView("המשתמש הזה לא מורשה")}
+  const {data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(aal.currentLevel!=="aal2"){
+    const {data:f}=await sb.auth.mfa.listFactors();
+    const totp=(f?.totp||[]).find(x=>x.status==="verified");
+    return totp?mfaView(totp.id):enrollView();
+  }
+  await load(); route(); window.addEventListener("hashchange",route);
+}
+function shell(inner){app.innerHTML=`<div class="center"><div class="login"><img src="assets/logo.png" alt="">${inner}</div></div>`}
+function loginView(msg){
+  shell(`<h1>מערכת ההפעלה</h1><p class="muted">כניסה רק לליאור. קישור כניסה יישלח לג'ימייל שלך.</p>
+  ${msg?`<p class="muted" style="color:var(--red)">${esc(msg)}</p>`:""}
+  <button class="btn" id="go">שלחו לי קישור כניסה</button>`);
+  $("#go").onclick=async()=>{$("#go").disabled=true;
+    const {error}=await sb.auth.signInWithOtp({email:OWNER,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+    shell(error?`<h1>משהו לא עבד</h1><p class="muted">${esc(error.message)}</p>`:`<h1>נשלח ✉️</h1><p class="muted">פתח את המייל "Your sign-in link" בג'ימייל ולחץ Sign in. הקישור פותח את המערכת.</p>`)}
+}
+async function enrollView(){
+  const {data,error}=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"Lior OS "+Date.now()});
+  if(error) return shell(`<h1>שגיאה</h1><p class="muted">${esc(error.message)}</p>`);
+  shell(`<h1>אימות דו-שלבי (פעם אחת)</h1>
+  <p class="muted">פתח את Google Authenticator בטלפון ← + ← סריקת קוד QR. אם אתה בטלפון עצמו: "הזנת מפתח" והדבק את הקוד שמתחת.</p>
+  <div class="qr"><img src="${data.totp.qr_code}" alt="QR"></div>
+  <p class="path" id="sec">${esc(data.totp.secret)}</p>
+  <input id="code" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="one-time-code">
+  <button class="btn" id="ok">אישור</button>`);
+  $("#sec").onclick=()=>{navigator.clipboard?.writeText(data.totp.secret);toast("הועתק")};
+  $("#ok").onclick=async()=>{const {error:e}=await sb.auth.mfa.challengeAndVerify({factorId:data.id,code:$("#code").value.trim()});
+    if(e)return toast("קוד לא נכון, נסה שוב");location.reload()};
+}
+function mfaView(fid){
+  shell(`<h1>קוד מהאפליקציה</h1><p class="muted">6 הספרות מ-Google Authenticator</p>
+  <input id="code" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="one-time-code" autofocus>
+  <button class="btn" id="ok">כניסה</button>`);
+  const go=async()=>{const {error}=await sb.auth.mfa.challengeAndVerify({factorId:fid,code:$("#code").value.trim()});
+    if(error)return toast("קוד לא נכון");location.reload()};
+  $("#ok").onclick=go;$("#code").addEventListener("keyup",e=>{if($("#code").value.length===6)go()});
+}
+
+// ---------- data ----------
+async function load(){
+  const q=(t,b)=>b.then(r=>{if(r.error)throw r.error;return r.data});
+  const [depts,kpis,waiting,tools,runs]=await Promise.all([
+    q("d",sb.from("departments").select("*").order("sort")),
+    q("k",sb.from("kpis").select("*").order("sort")),
+    q("w",sb.from("waiting").select("*").eq("status","open").order("id")),
+    q("t",sb.from("tools").select("*").order("dept").order("name")),
+    q("r",sb.from("runs").select("*").order("created_at",{ascending:false}).limit(150))]);
+  S={depts,kpis,waiting,tools,runs};
+}
+function kpiState(k){
+  const total=END-START, el=Math.min(1,Math.max(0,(new Date()-START)/total));
+  const expected=k.target*el, weeks=Math.max(1,daysLeft()/7);
+  const need=Math.max(0,Math.ceil((k.target-k.current)/weeks));
+  const done=k.current>=k.target, ok=done||k.current>=Math.floor(expected);
+  return {ok,done,need,pct:Math.min(100,Math.round(k.current/k.target*100))};
+}
+function rank(w){
+  const t=today(); if(w.snoozed_until&&w.snoozed_until>t) return -1;
+  const k=S.kpis.find(x=>x.id===w.kpi); let s=0;
+  if(k){s+=40; if(!kpiState(k).ok) s+=60}
+  if(w.due){ if(w.due<=t) s+=50; else if(w.due<=addDays(t,3)) s+=20; }
+  if(w.dept===2) s+=5;
+  return s;
+}
+const deptName=id=>S.depts.find(d=>d.id===id)?.name||"";
+const kpiName=id=>({center_dates:"תאריכים במרכזים",hitech:"הייטק",calls_held:"שיחות",closes:"סגירות"})[id];
+
+// ---------- views ----------
+function frame(active,body){
+  app.innerHTML=`<header><div class="wrap"><a href="#home"><img src="assets/logo.png" alt="ליאור רוכמן"></a>
+  <div class="days"><b>${daysLeft()}</b><span>ימים ל-1.1</span></div></div></header>
+  <div class="wrap"><nav class="tabs"><a href="#home" class="${active==="home"?"on":""}">בית</a>
+  ${S.depts.map(d=>`<a href="#d/${d.id}" class="${active==d.id?"on":""}">${d.name}</a>`).join("")}</nav>
+  ${body}
+  <div class="foot"><span>מערכת ההפעלה · גרסה 1</span><button id="out">יציאה</button></div></div>`;
+  $("#out").onclick=async()=>{await sb.auth.signOut();location.reload()};
+}
+function kpiCards(ids){
+  return `<div class="kpis">${S.kpis.filter(k=>!ids||ids.includes(k.id)).map(k=>{const st=kpiState(k);
+    return `<div class="kpi" style="--st:${st.ok?"var(--green)":"var(--red)"}"><button class="plus" data-k="${k.id}">+1</button>
+    <div class="l">${esc(k.label)}</div><div class="n">${k.current} <small>מתוך ${k.target}</small></div>
+    <div class="w">${st.done?"הושג ✔":st.ok?`במסלול · השבוע: ${st.need}`:`מאחור · השבוע צריך ${st.need}`}</div>
+    <div class="bar"><i style="width:${st.pct}%"></i></div></div>`}).join("")}</div>`;
+}
+function waitingItems(list){
+  if(!list.length) return `<p class="muted">אין כלום שמחכה כאן ✔</p>`;
+  return `<div class="list">${list.map(w=>`<div class="item" data-w="${w.id}"><div class="t"><p>${esc(w.title)}</p><div class="chips">
+    ${w.kpi?`<span class="chip k">מזיז: ${kpiName(w.kpi)}</span>`:""}<span class="chip">${esc(deptName(w.dept))}</span>
+    ${w.due?`<span class="chip ${w.due<=today()?"d":""}">עד ${fmtDate(w.due)}</span>`:""}
+    ${w.link?(/^https?:/.test(w.link)?`<a class="chip" href="${esc(w.link)}" target="_blank" rel="noopener">פתיחה ↗</a>`:""):""}</div></div>
+    <div class="acts"><button class="ok" data-a="done">עשיתי</button><button data-a="snooze">מחר</button><button data-a="drop">לא רלוונטי</button></div></div>`).join("")}</div>`;
+}
+function home(){
+  const t=today();
+  const ranked=S.waiting.map(w=>({w,s:rank(w)})).filter(x=>x.s>=0).sort((a,b)=>(b.s-a.s)||((a.w.due||"9")>(b.w.due||"9")?1:-1)).map(x=>x.w);
+  const top=ranked.slice(0,5);
+  let last=null; try{last=localStorage.getItem("os_seen")}catch(e){}
+  const since=last?new Date(last):new Date(Date.now()-864e5);
+  const feed=S.runs.filter(r=>new Date(r.created_at)>since).slice(0,8);
+  const stale=S.tools.filter(x=>x.status==="active"&&x.expected_every_hours&&x.last_run_at&&(Date.now()-new Date(x.last_run_at))/36e5>x.expected_every_hours*1.25);
+  const failed=S.tools.filter(x=>x.last_status==="fail");
+  frame("home",`
+  ${stale.length||failed.length?`<h2>דורש תשומת לב</h2><div class="red">${[...failed.map(x=>`${esc(x.name)}: הריצה האחרונה נכשלה`),...stale.map(x=>`${esc(x.name)}: לא רץ בזמן (${ago(x.last_run_at)})`)].join("<br>")}</div>`:""}
+  <h2>4 המספרים <small>יעד 1.1.2027</small></h2>${kpiCards()}
+  <h2>מה מחכה לך היום <small>${top.length} מתוך ${ranked.length}, לפי מה שמזיז מספר</small></h2>${waitingItems(top)}
+  <div class="add"><input id="nt" placeholder="להוסיף משהו שמחכה לך..."><select id="nd">${S.depts.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select><button id="na">הוספה</button></div>
+  <h2>מה המערכת עשתה לבד <small>${last?"מאז הכניסה הקודמת":"ב-24 השעות האחרונות"}</small></h2>
+  <div class="list feed">${feed.length?feed.map(r=>`<div class="item"><span class="dot ${r.status==="fail"?"f":""}"></span><div class="t"><p>${esc(S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)}: ${esc(r.summary||"")}</p><span class="muted">${ago(r.created_at)}</span></div>${r.link&&/^https?:/.test(r.link)?`<a href="${esc(r.link)}" target="_blank" rel="noopener">↗</a>`:""}</div>`).join(""):`<p class="muted">עוד לא נכנסו ריצות. כל כלי שמחובר ל-os_log יופיע כאן.</p>`}</div>
+  <h2>המדורים</h2><div class="depts">${S.depts.map(d=>{const n=S.waiting.filter(w=>w.dept===d.id).length,c=S.tools.filter(x=>x.dept===d.id&&x.status==="active").length;
+    return `<a class="dept" href="#d/${d.id}"><b>${d.name}</b><span>${n} מחכים · ${c} כלים</span></a>`}).join("")}</div>`);
+  try{setTimeout(()=>localStorage.setItem("os_seen",new Date().toISOString()),3000)}catch(e){}
+  wire();
+}
+const DEPT_KPI={2:["calls_held","closes"],3:["center_dates","hitech"]};
+function dept(id){
+  const d=S.depts.find(x=>x.id===id); if(!d) return home();
+  const tools=S.tools.filter(x=>x.dept===id&&x.status==="active");
+  const waiting=S.waiting.filter(w=>w.dept===id).sort((a,b)=>rank(b)-rank(a));
+  const runs=S.runs.filter(r=>r.dept===id).slice(0,20);
+  const week=S.runs.filter(r=>r.dept===id&&(Date.now()-new Date(r.created_at))<7*864e5).length;
+  const live=tools.filter(x=>x.last_run_at).length;
+  const rooms=tools.filter(x=>x.rooms&&/^https?:/.test(x.output||""));
+  frame(id,`
+  <h2>${esc(d.name)}</h2>
+  ${DEPT_KPI[id]?kpiCards(DEPT_KPI[id]):""}
+  <div class="nums" style="margin-top:10px"><div><b>${waiting.length}</b><span>מחכים לך</span></div><div><b>${week}</b><span>ריצות השבוע</span></div><div><b>${live}/${tools.length}</b><span>כלים מחוברים</span></div></div>
+  ${rooms.length?`<h2>החדרים</h2><div class="rooms">${rooms.map(r=>`<a href="${esc(r.output)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a>`).join("")}</div>`:""}
+  <h2>מה מחכה לך במדור</h2>${waitingItems(waiting)}
+  <h2>הכלים <small>מה אומרים · רץ לבד? · ריצה אחרונה · איפה התוצאה</small></h2>
+  <div class="tools-wrap"><table><thead><tr><th></th><th>כלי</th><th>מה אומרים</th><th class="hm">רץ</th><th>ריצה אחרונה</th><th>איפה התוצאה</th></tr></thead><tbody>
+  ${tools.map(x=>`<tr><td><span class="dot ${x.last_status==="fail"?"f":x.last_run_at?"":"n"}"></span></td><td><b>${esc(x.name)}</b></td><td>${esc(x.trigger||"")}</td><td class="hm">${esc(x.runs||"")}</td>
+  <td>${ago(x.last_run_at)}${x.last_summary?`<div class="muted">${esc(x.last_summary)}</div>`:""}</td>
+  <td>${/^https?:/.test(x.output||"")?`<a href="${esc(x.output)}" target="_blank" rel="noopener">פתיחה ↗</a>`:`<span class="path" data-copy="${esc(x.output||"")}">${esc(x.output||"")}</span>`}</td></tr>`).join("")}
+  </tbody></table></div>
+  <h2>היסטוריה</h2><div class="list feed">${runs.length?runs.map(r=>`<div class="item"><span class="dot ${r.status==="fail"?"f":""}"></span><div class="t"><p>${esc(S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)}: ${esc(r.summary||"")}</p><span class="muted">${new Date(r.created_at).toLocaleString("he-IL",{dateStyle:"short",timeStyle:"short"})}</span></div></div>`).join(""):`<p class="muted">עוד אין ריצות במדור.</p>`}</div>`);
+  wire();
+}
+function route(){const h=location.hash||"#home";const m=h.match(/^#d\/(\d)/);m?dept(+m[1]):home();window.scrollTo(0,0)}
+
+// ---------- actions ----------
+function wire(){
+  document.querySelectorAll("[data-w] [data-a]").forEach(b=>b.onclick=async()=>{
+    const id=+b.closest("[data-w]").dataset.w, a=b.dataset.a, w=S.waiting.find(x=>x.id===id);
+    const patch=a==="snooze"?{snoozed_until:addDays(today(),1),snooze_count:(w.snooze_count||0)+1}:{status:a==="done"?"done":"dropped",closed_at:new Date().toISOString()};
+    const {error}=await sb.from("waiting").update(patch).eq("id",id); if(error)return toast("שגיאה: "+error.message);
+    if(a==="snooze") Object.assign(w,patch); else S.waiting=S.waiting.filter(x=>x.id!==id);
+    toast(a==="done"?"יפה ✔":a==="snooze"?"עבר למחר":"הוסר"); route();
+  });
+  document.querySelectorAll(".plus").forEach(b=>b.onclick=async()=>{
+    if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="בטוח? +1";setTimeout(()=>{b.classList.remove("sure");b.textContent="+1"},3000);return}
+    const k=b.dataset.k;const {data,error}=await sb.rpc("add_kpi",{p_kpi:k,p_delta:1,p_note:null});
+    if(error)return toast("שגיאה: "+error.message);S.kpis.find(x=>x.id===k).current=data;toast("עודכן ✔");route();
+  });
+  document.querySelectorAll("[data-copy]").forEach(e=>e.onclick=()=>{navigator.clipboard?.writeText(e.dataset.copy);toast("הנתיב הועתק")});
+  const na=$("#na"); if(na) na.onclick=async()=>{const title=$("#nt").value.trim();if(!title)return;
+    const {data,error}=await sb.from("waiting").insert({title,dept:+$("#nd").value,source:"lior"}).select().single();
+    if(error)return toast("שגיאה: "+error.message);S.waiting.push(data);toast("נוסף");route()};
+}
+boot().catch(e=>{app.innerHTML=`<div class="center"><div class="login"><h1>שגיאה</h1><p class="muted">${esc(e.message||e)}</p></div></div>`});
+</script>
+</body>
+</html>

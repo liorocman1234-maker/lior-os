@@ -1,2 +1,3 @@
-# lior-os
-Private business OS shell (no data in repo; data loads only after login)
+# Lior OS
+
+Private business OS shell. The page holds no data: everything loads from Supabase only after login + MFA, and row level security allows a single owner.
