@@ -87,6 +87,10 @@ th{color:var(--muted);font-weight:500;font-size:12px}
 .login .qr img{height:180px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
+.funnel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px}
+.funnel b{color:var(--gold);font-size:18px}.funnel i{color:var(--muted);font-style:normal}
+.search{position:relative;margin-top:14px}.search input{width:100%;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font:inherit}
+.sres{display:flex;flex-direction:column;gap:6px;margin-top:8px}.sres .item{padding:10px 12px}
 .foot{margin-top:28px;display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
 .foot button{background:none;color:var(--muted);text-decoration:underline}
 </style>
@@ -108,7 +112,7 @@ const addDays=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);r
 const daysLeft=()=>Math.max(0,Math.ceil((END-new Date())/864e5));
 const fmtDate=d=>d?d.slice(8,10)+"."+d.slice(5,7):"";
 function ago(ts){if(!ts)return"עוד לא רץ";const m=(Date.now()-new Date(ts))/6e4;if(m<60)return`לפני ${Math.max(1,Math.round(m))} דק'`;const h=m/60;if(h<24)return`לפני ${Math.round(h)} שע'`;const d=h/24;return d<2?"אתמול":`לפני ${Math.round(d)} ימים`}
-let S={depts:[],kpis:[],waiting:[],tools:[],runs:[]};
+let S={depts:[],kpis:[],waiting:[],tools:[],runs:[],metrics:[]};
 
 // ---------- auth ----------
 async function boot(){
@@ -157,13 +161,14 @@ function mfaView(fid){
 // ---------- data ----------
 async function load(){
   const q=(t,b)=>b.then(r=>{if(r.error)throw r.error;return r.data});
-  const [depts,kpis,waiting,tools,runs]=await Promise.all([
+  const [depts,kpis,waiting,tools,runs,metrics]=await Promise.all([
     q("d",sb.from("departments").select("*").order("sort")),
     q("k",sb.from("kpis").select("*").order("sort")),
     q("w",sb.from("waiting").select("*").eq("status","open").order("id")),
     q("t",sb.from("tools").select("*").order("dept").order("name")),
-    q("r",sb.from("runs").select("*").order("created_at",{ascending:false}).limit(150))]);
-  S={depts,kpis,waiting,tools,runs};
+    q("r",sb.from("runs").select("*").order("created_at",{ascending:false}).limit(150)),
+    q("m",sb.from("metrics").select("*").order("sort"))]);
+  S={depts,kpis,waiting,tools,runs,metrics};
 }
 function kpiState(k){
   const total=END-START, el=Math.min(1,Math.max(0,(new Date()-START)/total));
@@ -208,6 +213,15 @@ function waitingItems(list){
     ${w.link?(/^https?:/.test(w.link)?`<a class="chip" href="${esc(w.link)}" target="_blank" rel="noopener">פתיחה ↗</a>`:""):""}</div></div>
     <div class="acts"><button class="ok" data-a="done">${w.on_done_kpi?"התקיימה ✔":"עשיתי"}</button><button data-a="snooze">מחר</button><button data-a="drop">לא רלוונטי</button></div></div>`).join("")}</div>`;
 }
+const M=id=>S.metrics.find(m=>m.id===id);
+function funnelStrip(){const a=M("leads_7d"),b=M("clicked_7d"),c=M("booked_7d"),o=M("orgs_waiting_me");if(!a&&!o)return"";
+  return `<div class="funnel">${a?`<span>משפך 7 ימים:</span> <b>${a.value}</b> <i>לידים</i> ← <b>${b?b.value:0}</b> <i>לחצו על היומן</i> ← <b>${c?c.value:0}</b> <i>קבעו שיחה</i>`:""}
+  ${o?`<span style="margin-inline-start:auto">ארגונים שמחכים לך היום: <b>${o.value}</b></span>`:""}</div>`}
+function searchWire(){const q=$("#q");if(!q)return;q.oninput=()=>{const t=q.value.trim();const box=$("#sres");if(t.length<2){box.innerHTML="";return}
+  const hits=S.tools.filter(x=>x.status==="active"&&((x.name||"")+" "+(x.trigger||"")+" "+(x.output||"")).includes(t)).slice(0,8);
+  box.innerHTML=hits.length?hits.map(x=>`<div class="item"><div class="t"><p><b>${esc(x.name)}</b> <span class="chip">${esc(deptName(x.dept))}</span></p>
+   ${x.trigger?`<span class="muted">אומרים: ${esc(x.trigger)}</span>`:""}</div>${/^https?:/.test(x.output||"")?`<a class="btn" style="padding:6px 12px" href="${esc(x.output)}" target="_blank" rel="noopener">פתיחה ↗</a>`:`<span class="path" data-copy="${esc(x.output||"")}">העתקת נתיב</span>`}</div>`).join(""):`<p class="muted">לא נמצא. תגיד לי "פתח לי ${esc(t)}" ואמצא.</p>`;
+  box.querySelectorAll("[data-copy]").forEach(e=>e.onclick=()=>{navigator.clipboard?.writeText(e.dataset.copy);toast("הנתיב הועתק")})}}
 function home(){
   const t=today();
   const ranked=S.waiting.map(w=>({w,s:rank(w)})).filter(x=>x.s>=0).sort((a,b)=>(b.s-a.s)||((a.w.due||"9")>(b.w.due||"9")?1:-1)).map(x=>x.w);
@@ -219,7 +233,8 @@ function home(){
   const failed=S.tools.filter(x=>x.last_status==="fail");
   frame("home",`
   ${stale.length||failed.length?`<h2>דורש תשומת לב</h2><div class="red">${[...failed.map(x=>`${esc(x.name)}: הריצה האחרונה נכשלה`),...stale.map(x=>`${esc(x.name)}: לא רץ בזמן (${ago(x.last_run_at)})`)].join("<br>")}</div>`:""}
-  <h2>4 המספרים <small>יעד 1.1.2027</small></h2>${kpiCards()}
+  <div class="search"><input id="q" placeholder="פתח לי... (שם של כלי, קובץ או חדר)" autocomplete="off"><div class="sres" id="sres"></div></div>
+  <h2>4 המספרים <small>יעד 1.1.2027</small></h2>${kpiCards()}${funnelStrip()}
   <h2>מה מחכה לך היום <small>${top.length} מתוך ${ranked.length}, לפי מה שמזיז מספר</small></h2>${waitingItems(top)}
   <div class="add"><input id="nt" placeholder="להוסיף משהו שמחכה לך..."><select id="nd">${S.depts.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select><button id="na">הוספה</button></div>
   <h2>מה המערכת עשתה לבד <small>${last?"מאז הכניסה הקודמת":"ב-24 השעות האחרונות"}</small></h2>
@@ -227,7 +242,7 @@ function home(){
   <h2>המדורים</h2><div class="depts">${S.depts.map(d=>{const n=S.waiting.filter(w=>w.dept===d.id).length,c=S.tools.filter(x=>x.dept===d.id&&x.status==="active").length;
     return `<a class="dept" href="#d/${d.id}"><b>${d.name}</b><span>${n} מחכים · ${c} כלים</span></a>`}).join("")}</div>`);
   try{setTimeout(()=>localStorage.setItem("os_seen",new Date().toISOString()),3000)}catch(e){}
-  wire();
+  wire();searchWire();
 }
 const DEPT_KPI={2:["calls_held","closes"],3:["center_dates","hitech"]};
 function dept(id){
@@ -241,6 +256,7 @@ function dept(id){
   frame(id,`
   <h2>${esc(d.name)}</h2>
   ${DEPT_KPI[id]?kpiCards(DEPT_KPI[id]):""}
+  ${(()=>{const dm=S.metrics.filter(m=>m.dept===id);return dm.length?`<div class="nums" style="margin-top:10px">${dm.slice(0,6).map(m=>`<div><b>${Number(m.value).toLocaleString("he-IL")}</b><span>${esc(m.label)}</span></div>`).join("")}</div>`:""})()}
   <div class="nums" style="margin-top:10px"><div><b>${waiting.length}</b><span>מחכים לך</span></div><div><b>${week}</b><span>ריצות השבוע</span></div><div><b>${live}/${tools.length}</b><span>כלים מחוברים</span></div></div>
   ${rooms.length?`<h2>החדרים</h2><div class="rooms">${rooms.map(r=>`<a href="${esc(r.output)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a>`).join("")}</div>`:""}
   <h2>מה מחכה לך במדור</h2>${waitingItems(waiting)}
