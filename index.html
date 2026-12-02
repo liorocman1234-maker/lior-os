@@ -253,7 +253,7 @@ function home(){
   const since=last?new Date(last):new Date(Date.now()-864e5);
   const feed=S.runs.filter(r=>new Date(r.created_at)>since).slice(0,8);
   const stale=S.tools.filter(x=>x.status==="active"&&x.expected_every_hours&&x.last_run_at&&(Date.now()-new Date(x.last_run_at))/36e5>x.expected_every_hours*1.25);
-  const failed=S.tools.filter(x=>x.last_status==="fail");
+  const failed=S.tools.filter(x=>x.last_status==="fail"&&x.kind!=="gate");  // a gate that rejected a draft did its job, not a failure
   const never=S.tools.filter(x=>x.status==="active"&&x.expected_every_hours&&!x.last_run_at&&x.created_at&&(Date.now()-new Date(x.created_at))/36e5>x.expected_every_hours*1.25);
   const alerts=[...failed.map(x=>`${esc(x.name)}: הריצה האחרונה נכשלה`),...stale.map(x=>`${esc(x.name)}: לא רץ בזמן (${ago(x.last_run_at)})`),...never.map(x=>`${esc(x.name)}: אמור לרוץ לבד ועוד לא רץ`)];
   const mir=S.tools.find(x=>x.id==="mirror-doc"), ilHour=Number(new Date().toLocaleString("en-US",{timeZone:"Asia/Jerusalem",hour:"numeric",hour12:false}));
