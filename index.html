@@ -40,6 +40,7 @@ h2 small{font-size:13px;font-weight:400;color:var(--muted)}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;position:relative;overflow:hidden}
 .kpi:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--st)}
+.crow{display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.crow:last-of-type{border-bottom:0}.crow i{font-style:normal;color:var(--muted);white-space:nowrap}
 .guess{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;min-height:4px}
 .dec{display:flex;flex-direction:column;gap:8px}.dec input{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:inherit;font-size:16px}
 .decs{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--card2);border:1px solid var(--gold2);border-radius:14px;padding:10px 14px;margin:12px 0;font-size:14px}.decs span{color:var(--gold);font-weight:700}.decs b{font-weight:500}.decs b+b:before{content:"· ";color:var(--muted)}
@@ -185,8 +186,11 @@ async function load(){
     q("t",sb.from("tools").select("*").order("dept").order("name")),
     q("r",sb.from("runs").select("*").order("created_at",{ascending:false}).limit(150)),
     q("m",sb.from("metrics").select("*").order("sort"))]);
+  const wk=new Date(Date.now()-7*864e5).toISOString();
+  const cnt=async f=>{try{const r=await f();return r.error?null:r.count}catch(e){return null}};
+  const [closed,added]=await Promise.all([cnt(()=>sb.from("waiting").select("id",{count:"exact",head:true}).in("status",["done","dropped"]).gte("closed_at",wk)),cnt(()=>sb.from("waiting").select("id",{count:"exact",head:true}).gte("created_at",wk))]);
   const kev=await q("e",sb.from("kpi_events").select("*").order("created_at",{ascending:false}).limit(80)).catch(()=>[]);
-  S={depts,kpis,waiting,tools,runs,metrics,kev:kev||[]};
+  S={depts,kpis,waiting,tools,runs,metrics,kev:kev||[],use:closed==null||added==null?null:{closed,added}};
 }
 function kpiState(k){
   const total=END-START, el=Math.min(1,Math.max(0,(new Date()-START)/total));
@@ -207,6 +211,8 @@ function rank(w){
   if(w.on_done_kpi && w.due===t) s+=30;               // a call/session happening today
   return s;
 }
+// untouched 14 days (and not due in the next 3) -> off the home screen, becomes a Sunday question (keep / close). Same rule in the mirror for the bot.
+const stale14=w=>w.touched_at&&(Date.now()-new Date(w.touched_at))>14*864e5&&!(w.due&&w.due<=addDays(today(),3));
 const deptName=id=>S.depts.find(d=>d.id===id)?.name||"";
 const kpiName=id=>({center_dates:"תאריכים במרכזים",hitech:"הייטק",calls_held:"שיחות",closes:"סגירות"})[id];
 
@@ -217,7 +223,7 @@ function frame(active,body){
   <div class="wrap"><nav class="tabs"><a href="#home" class="${active==="home"?"on":""}">בית</a><a href="#sunday" class="${active==="sunday"?"on":""}">ראשון ☀</a><a href="#say" class="${active==="say"?"on":""}">מה אומרים</a>
   ${S.depts.map(d=>`<a href="#d/${d.id}" class="${active==d.id?"on":""}">${d.name}</a>`).join("")}</nav>
   ${body}
-  <div class="foot"><span>מערכת ההפעלה · גרסה 1.7</span><button id="out">יציאה</button></div></div>`;
+  <div class="foot"><span>מערכת ההפעלה · גרסה 1.8</span><button id="out">יציאה</button></div></div>`;
   $("#out").onclick=async()=>{await sb.auth.signOut();location.reload()};
   const on=document.querySelector("nav.tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"center"});
 }
@@ -247,8 +253,8 @@ function searchWire(){const q=$("#q");if(!q)return;q.oninput=()=>{const t=q.valu
   box.querySelectorAll("[data-copy]").forEach(e=>e.onclick=()=>{navigator.clipboard?.writeText(e.dataset.copy);toast("הנתיב הועתק")})}}
 function home(){
   const t=today();
-  const ranked=S.waiting.map(w=>({w,s:rank(w)})).filter(x=>x.s>=0).sort((a,b)=>(b.s-a.s)||((a.w.due||"9")>(b.w.due||"9")?1:-1)).map(x=>x.w);
-  const top=ranked.slice(0,6);
+  const ranked=S.waiting.filter(w=>!stale14(w)).map(w=>({w,s:rank(w)})).filter(x=>x.s>=0).sort((a,b)=>(b.s-a.s)||((a.w.due||"9")>(b.w.due||"9")?1:-1)).map(x=>x.w);
+  const top=ranked.slice(0,5);  // max 5 things on the home screen (master, round 6)
   let last=null; try{last=localStorage.getItem("os_seen")}catch(e){}
   const since=last?new Date(last):new Date(Date.now()-864e5);
   const feed=S.runs.filter(r=>new Date(r.created_at)>since).slice(0,8);
@@ -266,7 +272,7 @@ function home(){
   ${(()=>{const dec=S.waiting.filter(w=>w.source==="sunday-decision");return dec.length?`<div class="decs"><span>ההחלטות של השבוע:</span>${dec.map(w=>`<b>${esc(w.title.replace("החלטה לשבוע: ",""))}</b>`).join("")}</div>`:""})()}
   <div class="search"><input id="q" placeholder="פתח לי... (שם של כלי, קובץ או חדר)" autocomplete="off"><div class="sres" id="sres"></div></div>
   <h2>4 המספרים <small>יעד 1.1.2027</small></h2>${kpiCards()}${funnelStrip()}
-  <h2>ואחר כך <small>${Math.max(0,top.length-1)} הבאים מתוך ${ranked.length}, לפי מה שמזיז מספר</small></h2>${waitingItems(top.slice(1))}
+  <h2>ואחר כך <small>${Math.max(0,top.length-1)} הבאים, לפי מה שמזיז מספר. השאר במדורים</small></h2>${waitingItems(top.slice(1))}
   <div class="add"><input id="nt" placeholder="להוסיף: &quot;להתקשר לשירה מחר&quot;" autocomplete="off"><select id="nd">${S.depts.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select><button id="na">הוספה</button></div><div class="guess" id="ng"></div>
   <h2>מה המערכת עשתה לבד <small>${last?"מאז הכניסה הקודמת":"ב-24 השעות האחרונות"}</small></h2>
   <div class="list feed">${feed.length?feed.map(r=>`<div class="item"><span class="dot ${r.status==="fail"?"f":""}"></span><div class="t"><p>${esc(S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)}: ${esc(r.summary||"")}</p><span class="muted">${ago(r.created_at)}</span></div>${r.link&&/^https?:/.test(r.link)?`<a href="${esc(r.link)}" target="_blank" rel="noopener">↗</a>`:""}</div>`).join(""):`<p class="muted">עוד לא נכנסו ריצות. כל כלי שמחובר ל-os_log יופיע כאן.</p>`}</div>
@@ -305,23 +311,38 @@ function sunday(){
   const t=today(), wk=new Date(Date.now()-7*864e5);
   const stuck=S.waiting.filter(w=>(w.snooze_count||0)>=2||(w.due&&w.due<addDays(t,-3)));
   const calls=S.waiting.filter(w=>w.source==="org-room"&&w.due&&w.due<=addDays(t,6)).sort((a,b)=>a.due>b.due?1:-1);
-  const runs=S.runs.filter(r=>new Date(r.created_at)>wk), fails=runs.filter(r=>r.status==="fail");
+  const runs=S.runs.filter(r=>new Date(r.created_at)>wk), fails=runs.filter(r=>r.status==="fail"&&S.tools.find(x=>x.id===r.tool_id)?.kind!=="gate");
   const health=S.runs.find(r=>r.tool_id==="os-health");
+  const old=S.waiting.filter(stale14);
+  const idle=S.tools.filter(x=>x.status==="active"&&(!x.review_after||x.review_after<=t)&&(x.last_run_at?(Date.now()-new Date(x.last_run_at))>30*864e5:(x.created_at&&(Date.now()-new Date(x.created_at))>30*864e5)));
   const kRows=S.kpis.map(k=>{const st=kpiState(k);return `<tr><td><b>${esc(k.label)}</b></td><td>${k.current} מתוך ${k.target}</td><td style="color:${st.ok?"var(--green)":"var(--red)"}">${st.done?"הושג":st.ok?"במסלול":"מאחור"}</td><td>השבוע צריך: <b>${st.need}</b></td></tr>`}).join("");
   frame("sunday",`
   <h2>הסקירה של ראשון <small>15 דקות · ${new Date().toLocaleDateString("he-IL")}</small></h2>
   <div class="tools-wrap"><table><thead><tr><th>מספר</th><th>איפה אני</th><th>מצב</th><th>השבוע</th></tr></thead><tbody>${kRows}</tbody></table></div>
   ${funnelStrip()}
   <h2>1. מה תקוע <small>נדחה פעמיים ומעלה, או באיחור של 3 ימים ומעלה</small></h2>${waitingItems(stuck)}
-  <h2>2. שעת טלפונים למרכזים <small>כל מי שצריך לחזור אליו השבוע (${calls.length})</small></h2>${waitingItems(calls)}
+  <h2>2. שעת טלפונים למרכזים <small>כל מי שצריך לחזור אליו השבוע (${calls.length}). מסמנים בחדר הארגונים</small></h2>${calls.length?`<div class="card">${calls.map(w=>`<div class="crow"><span>${esc(w.title)}</span><i>${fmtDate(w.due)}</i></div>`).join("")}${calls[0].link?`<a class="btn" style="margin-top:10px;display:inline-block" href="${esc(calls[0].link)}" target="_blank" rel="noopener">חדר הארגונים ↗</a>`:""}</div>`:`<p class="muted">אין חזרות השבוע ✔</p>`}
   <h2>3. איך רצו הכלים השבוע</h2>
   <div class="nums"><div><b>${runs.length}</b><span>ריצות ב-7 ימים</span></div><div><b style="color:${fails.length?"var(--red)":"var(--gold)"}">${fails.length}</b><span>נכשלו</span></div><div><b>${S.waiting.length}</b><span>פתוחים אצלך</span></div></div>
   ${fails.length?`<div class="red" style="margin-top:10px">${fails.slice(0,6).map(r=>esc((S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)+": "+(r.summary||""))).join("<br>")}</div>`:""}
   <p class="muted" style="margin-top:8px">${health?esc(health.summary)+" · "+ago(health.created_at):"בדיקת הבריאות רצה בראשון בבוקר"}</p>
+  <h2>מדדי שימוש <small>האם המערכת עובדת בשבילך</small></h2>
+  <div class="nums"><div><b>${S.use?.closed??"?"}</b><span>סגרת השבוע</span></div><div><b>${S.use?.added??"?"}</b><span>נוספו השבוע</span></div><div><b style="color:${(S.use?.closed??0)>=(S.use?.added??0)?"var(--green)":"var(--red)"}">${S.use?((S.use.closed>=S.use.added?"+":"")+(S.use.closed-S.use.added)):"?"}</b><span>מאזן</span></div></div>
+  ${old.length?`<h2>לסגור או להשאיר? <small>${old.length} משימות שלא נגעת בהן 14 יום</small></h2><div class="list">${old.map(w=>`<div class="item" data-o="${w.id}"><div class="t"><p>${esc(w.title)}</p><span class="muted">${esc(deptName(w.dept))} · נגעת לאחרונה ${ago(w.touched_at)}</span></div><div class="acts"><button data-k="keep">להשאיר</button><button data-k="close">לסגור</button></div></div>`).join("")}</div>`:""}
+  ${idle.length?`<h2>כלים שלא רצו 30 יום <small>${idle.length}. כלי חדש נכנס רק אם כלי יוצא או מתאחד, או שהוא מזיז מספר</small></h2><div class="list">${idle.map(x=>`<div class="item" data-tl="${esc(x.id)}"><div class="t"><p><b>${esc(x.name)}</b></p><span class="muted">${esc(deptName(x.dept))} · ${ago(x.last_run_at)}</span></div><div class="acts"><button data-k="keep">להשאיר</button><button data-k="merge">לאחד</button><button data-k="arch">לארכב</button></div></div>`).join("")}</div>`:`<p class="muted" style="margin-top:8px">אין כלים שעמדו 30 יום ✔</p>`}
   <h2>4. שלוש החלטות לשבוע <small>מה הכי מזיז את 4 המספרים. יופיעו בראש מסך הבית עד שבת</small></h2>
   ${(()=>{const cur=S.waiting.filter(w=>w.source==="sunday-decision");return cur.length?waitingItems(cur):`<div class="dec">${[1,2,3].map(i=>`<input id="dc${i}" placeholder="החלטה ${i}${i===1?": למשל 'שעת טלפונים למרכזים ביום שלישי'":""}">`).join("")}<button class="btn" id="dsave">שמירת ההחלטות</button></div>`})()}
   <h2>5. סיום</h2><button class="btn" id="sdone">סיימתי את הסקירה</button>`);
   wire();
+  document.querySelectorAll("[data-o] [data-k]").forEach(b=>b.onclick=async()=>{const id=+b.closest("[data-o]").dataset.o;
+    const patch=b.dataset.k==="keep"?{touched_at:new Date().toISOString()}:{status:"dropped",closed_at:new Date().toISOString()};
+    const {error}=await sb.from("waiting").update(patch).eq("id",id);if(error)return toast("שגיאה: "+error.message);
+    if(b.dataset.k==="keep")Object.assign(S.waiting.find(x=>x.id===id),patch);else S.waiting=S.waiting.filter(x=>x.id!==id);toast(b.dataset.k==="keep"?"נשאר ✔":"נסגר");route();});
+  document.querySelectorAll("[data-tl] [data-k]").forEach(b=>b.onclick=async()=>{const id=b.closest("[data-tl]").dataset.tl,k=b.dataset.k,x=S.tools.find(y=>y.id===id);
+    const patch=k==="arch"?{status:"archived"}:{review_after:addDays(t,30)};
+    const {error}=await sb.from("tools").update(patch).eq("id",id);if(error)return toast("שגיאה: "+error.message);Object.assign(x,patch);
+    if(k==="merge"){const r=await sb.from("waiting").insert({title:`לאחד את "${x.name}" עם כלי קרוב: להגיד לי "תאחד את ${x.name}" ואציע עם מה`,dept:6,source:"sunday-usage"}).select().single();if(!r.error)S.waiting.push(r.data);}
+    toast(k==="arch"?"הועבר לארכיון":k==="merge"?"נוסף לאיחוד":"נשאר ל-30 יום");route();});
   const ds=$("#dsave"); if(ds) ds.onclick=async()=>{const sat=addDays(t,(6-new Date(t+"T12:00:00").getDay()+7)%7);
     const rows=[1,2,3].map(i=>$("#dc"+i).value.trim()).filter(Boolean).map(x=>{const g=guess(x);return {title:"החלטה לשבוע: "+x,dept:g.dept,kpi:g.kpi,due:sat,source:"sunday-decision"}});
     if(!rows.length)return toast("לכתוב לפחות החלטה אחת");
