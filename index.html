@@ -246,8 +246,13 @@ function home(){
   const feed=S.runs.filter(r=>new Date(r.created_at)>since).slice(0,8);
   const stale=S.tools.filter(x=>x.status==="active"&&x.expected_every_hours&&x.last_run_at&&(Date.now()-new Date(x.last_run_at))/36e5>x.expected_every_hours*1.25);
   const failed=S.tools.filter(x=>x.last_status==="fail");
+  const never=S.tools.filter(x=>x.status==="active"&&x.expected_every_hours&&!x.last_run_at&&x.created_at&&(Date.now()-new Date(x.created_at))/36e5>x.expected_every_hours*1.25);
+  const alerts=[...failed.map(x=>`${esc(x.name)}: הריצה האחרונה נכשלה`),...stale.map(x=>`${esc(x.name)}: לא רץ בזמן (${ago(x.last_run_at)})`),...never.map(x=>`${esc(x.name)}: אמור לרוץ לבד ועוד לא רץ`)];
+  const mir=S.tools.find(x=>x.id==="mirror-doc"), ilHour=Number(new Date().toLocaleString("en-US",{timeZone:"Asia/Jerusalem",hour:"numeric",hour12:false}));
+  if(mir&&ilHour>=8&&(!mir.last_run_at||new Date(mir.last_run_at).toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"})!==t)) alerts.push("מסמך המראה לא נכתב הבוקר: הבוט של 08:02 קרא גרסה ישנה");
+  const oq=M("os_queue"); if(oq&&Number(oq.value)>0) alerts.push(`${oq.value} שורות os_log תקועות בתור במחשב (יישלחו בריצה הבאה)`);
   frame("home",`
-  ${stale.length||failed.length?`<h2>דורש תשומת לב</h2><div class="red">${[...failed.map(x=>`${esc(x.name)}: הריצה האחרונה נכשלה`),...stale.map(x=>`${esc(x.name)}: לא רץ בזמן (${ago(x.last_run_at)})`)].join("<br>")}</div>`:""}
+  ${alerts.length?`<h2>דורש תשומת לב</h2><div class="red">${alerts.join("<br>")}</div>`:""}
   ${top.length?`<div class="hero" data-w="${top[0].id}"><div class="lbl">★ הדבר הכי חשוב עכשיו</div><p class="tt">${esc(top[0].title)}</p><div class="chips">${top[0].kpi?`<span class="chip k">מזיז: ${kpiName(top[0].kpi)}</span>`:""}${top[0].due?`<span class="chip ${top[0].due<=today()?"d":""}">עד ${fmtDate(top[0].due)}</span>`:""}${top[0].link&&/^https?:/.test(top[0].link)?`<a class="chip" href="${esc(top[0].link)}" target="_blank" rel="noopener">פתיחה ↗</a>`:""}</div>
   <div class="acts"><button class="ok" data-a="done">${top[0].on_done_kpi?"התקיימה ✔":"עשיתי"}</button><button data-a="snooze">מחר</button><button data-a="drop">לא רלוונטי</button></div></div>`:""}
   <div class="search"><input id="q" placeholder="פתח לי... (שם של כלי, קובץ או חדר)" autocomplete="off"><div class="sres" id="sres"></div></div>
