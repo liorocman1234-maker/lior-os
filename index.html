@@ -75,6 +75,7 @@ a.chip{min-height:44px;padding:0 14px;color:var(--accent-sm);font-weight:600}
 .acts button.ok{background:var(--gold);color:var(--on-gold);border-color:var(--gold);font-weight:700}
 .acts button[data-a=drop]{flex:0 0 44px;padding:0;font-size:18px;color:var(--muted)}
 @media(max-width:560px){.item{flex-direction:column}.acts{width:100%}.acts button{flex:1}}
+.item.picked{border-color:var(--gold);background:var(--card2)}
 .item.gone{opacity:.35;transform:scale(.98);transition:opacity .35s,transform .35s}
 .feed .item{padding:12px;align-items:center}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex:none}
@@ -238,6 +239,7 @@ function rank(w){
     else if(w.due>addDays(t,14)) s-=40;               // far away: not now
   }
   if(w.on_done_kpi && w.due===t) s+=30;               // a call/session happening today
+  if(w.picked_week&&typeof weekStart==="function"&&w.picked_week===weekStart()) s+=25;  // he picked it for this week in the weekly review
   return s;
 }
 // untouched 14 days (and not due in the next 3) -> off the home screen, becomes a Sunday question (keep / close). Same rule in the mirror for the bot.
@@ -251,10 +253,10 @@ const kpiName=id=>({center_dates:"תאריכים במרכזים",hitech:"היי�
 function frame(active,body){
   app.innerHTML=`<header><div class="wrap"><a href="#home" aria-label="מסך הבית"><img src="assets/logo-light.png" alt="ליאור רוכמן" width="53" height="38"></a>
   <div class="days"><b>${daysLeft()}</b><span>ימים ל-1.1</span></div></div></header>
-  <div class="wrap"><nav class="tabs"><a href="#home" class="${active==="home"?"on":""}">בית</a><a href="#sunday" class="${active==="sunday"?"on":""}">ראשון ☀</a>
+  <div class="wrap"><nav class="tabs"><a href="#home" class="${active==="home"?"on":""}">בית</a><a href="#sunday" class="${active==="sunday"?"on":""}">סקירה שבועית</a>
   ${S.depts.map(d=>`<a href="#d/${d.id}" class="${active==d.id?"on":""}">${icon(d.id)}${d.name}</a>`).join("")}<a href="#engine" class="${active==="engine"?"on":""}" style="opacity:.75">⚙ חדר מכונות</a></nav>
   ${body}
-  <div class="foot"><span>מערכת ההפעלה · גרסה 2.5</span><button id="out">יציאה</button></div></div>`;
+  <div class="foot"><span>מערכת ההפעלה · גרסה 2.6</span><button id="out">יציאה</button></div></div>`;
   $("#out").onclick=async()=>{await sb.auth.signOut();location.reload()};
   const on=document.querySelector("nav.tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"center"});
 }
@@ -359,36 +361,50 @@ function dept(id){
   ${pfiles.length?`<h2>קבצים <small>לחיצה מעתיקה את הנתיב</small></h2><div class="rooms">${pfiles.map(r=>`<span class="path" data-copy="${esc(r.output||"")}">${esc(r.name)}</span>`).join("")}</div>`:""}`);
   wire();
 }
+// weekly review = the first step of the Friday/Saturday tachkir: numbers -> pick this week's tasks -> 3 decisions -> "תמשוך לי משימות לתחקור"
+const AUTO_SRC=["calendar","session-brief","call-prep","rhythm","sunday-decision"];
+function weekStart(){const t=today(),d=new Date(t+"T12:00:00").getDay();return d>=5?addDays(t,7-d):addDays(t,-d)}
 function sunday(){
-  const t=today();
-  const stuck=S.waiting.filter(w=>(w.snooze_count||0)>=2||(w.due&&w.due<addDays(t,-3)));
-  const calls=S.waiting.filter(w=>w.source==="org-room"&&w.due&&w.due<=addDays(t,6)).sort((a,b)=>a.due>b.due?1:-1);
-  const old=S.waiting.filter(stale14);
+  const t=today(), ws=weekStart();
+  const pool=S.waiting.filter(w=>!AUTO_SRC.includes(w.source));
+  const later=pool.filter(w=>w.snoozed_until&&w.snoozed_until>t&&w.picked_week!==ws);
+  const cand=pool.filter(w=>!later.includes(w)).map(w=>({w,s:rank({...w,snoozed_until:null})})).sort((a,b)=>b.s-a.s).map(x=>x.w);
+  const picked=cand.filter(w=>w.picked_week===ws), rest=cand.filter(w=>w.picked_week!==ws);
+  const moves=rest.filter(w=>w.kpi||w.on_done_kpi), other=rest.filter(w=>!(w.kpi||w.on_done_kpi));
   const kRows=S.kpis.map(k=>{const st=kpiState(k);return `<tr><td><b>${esc(k.label)}</b></td><td>${k.current} מתוך ${k.target}</td><td><span class="st" style="--st:${st.ok?"var(--green)":"var(--red)"}">${st.done?"הושג":st.ok?"במסלול":"מאחור"}</span></td><td>השבוע צריך: <b>${st.need}</b></td></tr>`}).join("");
+  const pickRow=(w,on)=>`<div class="item${on?" picked":""}" data-p="${w.id}"><div class="t"><p>${esc(w.title)}</p>${meta(w)}</div><div class="acts">${on?`<button data-k="unpick">בחרתי ✓ (לבטל)</button>`:`<button class="ok" data-k="pick">לשבוע ✓</button><button data-k="later">לא השבוע</button><button data-k="drop" aria-label="לסגור" title="לסגור">✕</button>`}</div></div>`;
   frame("sunday",`
-  <h2>הסקירה של ראשון <small>15 דקות · ${new Date().toLocaleDateString("he-IL")}</small></h2>
+  <h2>הסקירה השבועית <small>השלב הראשון של התחקור · 10 דקות · שבוע ${fmtDate(ws)}</small></h2>
   <h2>1. איפה המספרים</h2>
   <div class="tools-wrap"><table><thead><tr><th>מספר</th><th>איפה אני</th><th>מצב</th><th>השבוע</th></tr></thead><tbody>${kRows}</tbody></table></div>
   ${(()=>{const man=S.tools.filter(x=>x.status==="active"&&/ידני/.test(x.runs||"")&&x.id!=="os-setup");const wk=Date.now()-7*864e5;const used=new Set(S.runs.filter(r=>new Date(r.created_at)>wk).map(r=>r.tool_id));const u=man.filter(x=>used.has(x.id)),n=man.filter(x=>!used.has(x.id));
    return `<div class="card" style="margin-top:10px"><div class="crow"><span><b>השבוע השתמשת ב-${u.length} מתוך ${man.length} הכלים</b></span><i>מה שלא בשימוש ולא מזיז מספר יוצא בבדיקות 9.12 · 16.12 · 1.1</i></div>${n.length?`<div class="chips">${n.map(x=>`<span class="chip">${esc(x.name)}</span>`).join("")}</div>`:""}</div>`})()}
-  <h2>2. מה תקוע <small>נדחה פעמיים, או באיחור של 3 ימים ומעלה. לכל אחד: בוצע, מחר או ✕</small></h2>${waitingItems(stuck)}
-  ${old.length?`<h2>לסגור או להשאיר? <small>${old.length} דברים שלא נגעת בהם שבועיים</small></h2><div class="list">${old.map(w=>`<div class="item" data-o="${w.id}"><div class="t"><p>${esc(w.title)}</p><span class="muted">${esc(deptName(w.dept))}</span></div><div class="acts"><button data-k="keep">להשאיר</button><button data-k="close">לסגור</button></div></div>`).join("")}</div>`:""}
-  <h2>3. שעת טלפונים למרכזים <small>מי צריך לחזור אליו השבוע (${calls.length}). לקבוע לזה שעה אחת ביומן</small></h2>${calls.length?`<div class="card">${calls.map(w=>`<div class="crow"><span>${esc(w.title)}</span><i>${fmtDate(w.due)}</i></div>`).join("")}${calls[0].link?`<a class="btn" style="margin-top:10px;display:inline-block" href="${esc(calls[0].link)}" target="_blank" rel="noopener">חדר הארגונים ↗</a>`:""}</div>`:`<p class="muted">אין חזרות השבוע ✔</p>`}
-  <h2>4. שלוש החלטות לשבוע <small>מה הכי מזיז את המספרים. יופיעו בראש מסך הבית עד שבת</small></h2>
+  <h2>2. מה נכנס לשבוע <small>רק מה שתבחר יעבור לתחקור. מומלץ עד 10 · "לא השבוע" חוזר בשבוע הבא</small></h2>
+  <div class="decs"><span>נבחרו: ${picked.length}</span>${picked.length>10?`<b style="color:var(--red)">יותר מ-10, שווה לוותר על כמה</b>`:""}<b>מחכים להחלטה: ${rest.length}</b>${later.length?`<b>נדחו לשבוע הבא: ${later.length}</b>`:""}</div>
+  ${picked.length?`<h2 style="font-size:18px">בחרת לשבוע</h2><div class="list">${picked.map(w=>pickRow(w,true)).join("")}</div>`:""}
+  ${moves.length?`<h2 style="font-size:18px">מזיזים מספר <small>קודם אלה</small></h2><div class="list">${moves.map(w=>pickRow(w,false)).join("")}</div>`:""}
+  ${other.length?`<h2 style="font-size:18px">השאר</h2><div class="list">${other.map(w=>pickRow(w,false)).join("")}</div>`:""}
+  ${!rest.length&&!picked.length?`<p class="muted">אין משימות פתוחות ✔</p>`:""}
+  <p class="muted" style="margin-top:8px">שיחות, מפגשים ותזכורות לא מופיעים כאן: יש להם תאריך משלהם.</p>
+  <h2>3. שלוש החלטות לשבוע <small>מה הכי מזיז את המספרים. יופיעו בראש מסך הבית עד שבת</small></h2>
   ${(()=>{const cur=S.waiting.filter(w=>w.source==="sunday-decision");return cur.length?waitingItems(cur):`<div class="dec">${[1,2,3].map(i=>`<input id="dc${i}" placeholder="החלטה ${i}${i===1?": למשל 'שעת טלפונים למרכזים ביום שלישי'":""}">`).join("")}<button class="btn" id="dsave">שמירת ההחלטות</button></div>`})()}
-  <h2>5. סיום</h2><button class="btn" id="sdone">סיימתי את הסקירה</button>`);
+  <h2>4. לתחקור</h2>
+  <div class="card"><p>סיימת לבחור? תגיד לי <b>"תמשוך לי משימות לתחקור"</b>. אמשוך את ה-${picked.length} שבחרת (יחד עם מה שחנית ביומן) לתיבה של התחקור, ומשם אתה משבץ כרגיל.</p></div>
+  <button class="btn" id="sdone" style="margin-top:12px">סיימתי את הסקירה</button>`);
   wire();
-  document.querySelectorAll("[data-o] [data-k]").forEach(b=>b.onclick=async()=>{const id=+b.closest("[data-o]").dataset.o;
-    const patch=b.dataset.k==="keep"?{touched_at:new Date().toISOString()}:{status:"dropped",closed_at:new Date().toISOString()};
+  document.querySelectorAll("[data-p] [data-k]").forEach(b=>b.onclick=async()=>{const id=+b.closest("[data-p]").dataset.p,k=b.dataset.k,w=S.waiting.find(x=>x.id===id);
+    const now=new Date().toISOString();
+    const patch=k==="pick"?{picked_week:ws,touched_at:now,snoozed_until:null}:k==="unpick"?{picked_week:null,touched_at:now}:k==="later"?{snoozed_until:addDays(ws,7),picked_week:null,touched_at:now}:{status:"dropped",closed_at:now};
     const {error}=await sb.from("waiting").update(patch).eq("id",id);if(error)return toast("שגיאה: "+error.message);
-    if(b.dataset.k==="keep")Object.assign(S.waiting.find(x=>x.id===id),patch);else S.waiting=S.waiting.filter(x=>x.id!==id);toast(b.dataset.k==="keep"?"נשאר ✔":"נסגר");route();});
+    if(k==="drop")S.waiting=S.waiting.filter(x=>x.id!==id);else Object.assign(w,patch);
+    toast(k==="pick"?"נכנס לשבוע ✓":k==="unpick"?"בוטל":k==="later"?"לשבוע הבא":"נסגר");route();});
   const ds=$("#dsave"); if(ds) ds.onclick=async()=>{const sat=addDays(t,(6-new Date(t+"T12:00:00").getDay()+7)%7);
     const rows=[1,2,3].map(i=>$("#dc"+i).value.trim()).filter(Boolean).map(x=>{const g=guess(x);return {title:"החלטה לשבוע: "+x,dept:g.dept,kpi:g.kpi,due:sat,source:"sunday-decision"}});
     if(!rows.length)return toast("לכתוב לפחות החלטה אחת");
     const {data,error}=await sb.from("waiting").insert(rows).select(); if(error)return toast("שגיאה: "+error.message);
     S.waiting.push(...data);toast("נשמר ✔");route();};
-  $("#sdone").onclick=async()=>{const {error}=await sb.from("runs").insert({tool_id:"sunday-review",dept:7,status:"ok",summary:"סקירת ראשון הושלמה"});
-    if(error)return toast("שגיאה: "+error.message);toast("נרשם ✔ שבוע טוב");};
+  $("#sdone").onclick=async()=>{const {error}=await sb.from("runs").insert({tool_id:"sunday-review",dept:7,status:"ok",summary:"סקירה שבועית הושלמה"});
+    if(error)return toast("שגיאה: "+error.message);toast("נרשם ✔ עכשיו לתחקור");};
 }
 // "מה אני אומר ומה קורה": built live from the tools table (no separate doc to keep in sync)
 function say(){
