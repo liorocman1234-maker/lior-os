@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#F4EFE2">
-<title>××¢×¨××ª ×××¤×¢×× Â· ×××××¨</title>
+<title>מערכת ההפעלה · ליאור</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="××¢×¨××ª">
+<meta name="apple-mobile-web-app-title" content="מערכת">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@700;900&display=swap" rel="stylesheet">
 <style>
-/* colors: source of truth = ×©××××§/_context/design.md (check: design_check.py --ui). Two themes: dark (navy) + light (cream). */
+/* colors: source of truth = שיווק/_context/design.md (check: design_check.py --ui). Two themes: dark (navy) + light (cream). */
 :root{--navy:#0B1020;--navy2:#1B2A4A;--cream:#F4EFE2;--gold:#E2C374;--gold-deep:#A8842F;--ink:#171F35;--green:#5FBF8F;--red:#E0707A;
  --bg:#0B1020;--card:#131B31;--card2:#18223D;--line:#26324F;--text:#F4EFE2;--muted:#C9CEDA;--accent:#E2C374;--accent-sm:#E2C374;--on-gold:#0B1020;--hl:#4A4330;
  --alert-bg:#2A1520;--alert-line:#5A2F37;--alert-text:#F3C7CC;--hero:linear-gradient(160deg,#1B2A4A,#131B31);--head:rgba(11,16,32,.92);--shadow:none;color-scheme:dark;
@@ -123,13 +123,13 @@ th{color:var(--muted);font-weight:600;font-size:14px}
 .sres{display:flex;flex-direction:column;gap:6px;margin-top:8px}.sres .item{padding:12px}
 details.more{margin-top:26px;border-top:1px solid var(--line);padding-top:6px}
 details.more summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:18px;color:var(--text)}
-details.more summary::-webkit-details-marker{display:none}details.more summary:after{content:"â¾";color:var(--muted);margin-inline-start:auto}details.more[open] summary:after{content:"â´"}
+details.more summary::-webkit-details-marker{display:none}details.more summary:after{content:"▾";color:var(--muted);margin-inline-start:auto}details.more[open] summary:after{content:"▴"}
 .foot{margin-top:28px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px}
 .foot button{background:none;color:var(--muted);text-decoration:underline;padding:0 8px}
 .st{display:inline-flex;align-items:center;gap:6px;font-weight:600}.st:before{content:'';width:9px;height:9px;border-radius:50%;background:var(--st)} td a,.item>a{display:inline-flex;align-items:center;min-height:44px} .crow{display:flex;gap:10px;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.crow:last-of-type{border-bottom:0}.crow i{font-style:normal;color:var(--muted);white-space:nowrap}
 .guess{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;min-height:4px}
 .dec{display:flex;flex-direction:column;gap:8px}
-.decs{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--hl);border-radius:16px;padding:12px 14px;margin:12px 0 0;font-size:15px}.decs span{color:var(--accent-sm);font-weight:700}.decs b{font-weight:600}.decs b+b:before{content:"Â· ";color:var(--muted)}
+.decs{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--hl);border-radius:16px;padding:12px 14px;margin:12px 0 0;font-size:15px}.decs span{color:var(--accent-sm);font-weight:700}.decs b{font-weight:600}.decs b+b:before{content:"· ";color:var(--muted)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .chrow{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:8px;margin:8px 0;font-size:15px}.chrow i{display:block;height:8px;border-radius:4px;background:var(--gold)}.chrow b{text-align:left}
 .burst{position:fixed;inset:0;pointer-events:none;z-index:20}
@@ -155,14 +155,14 @@ const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"
 const addDays=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.toLocaleDateString("en-CA")};
 const daysLeft=()=>Math.max(0,Math.ceil((END-new Date())/864e5));
 const fmtDate=d=>d?d.slice(8,10)+"."+d.slice(5,7):"";
-function ago(ts){if(!ts)return"×¢×× ×× ×¨×¥";const m=(Date.now()-new Date(ts))/6e4;if(m<60)return`××¤× × ${Math.max(1,Math.round(m))} ××§'`;const h=m/60;if(h<24)return`××¤× × ${Math.round(h)} ×©×¢'`;const d=h/24;return d<2?"××ª×××":`××¤× × ${Math.round(d)} ××××`}
+function ago(ts){if(!ts)return"עוד לא רץ";const m=(Date.now()-new Date(ts))/6e4;if(m<60)return`לפני ${Math.max(1,Math.round(m))} דק'`;const h=m/60;if(h<24)return`לפני ${Math.round(h)} שע'`;const d=h/24;return d<2?"אתמול":`לפני ${Math.round(d)} ימים`}
 let S={depts:[],kpis:[],waiting:[],tools:[],runs:[],metrics:[]};
 
 // ---------- auth ----------
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session) return loginView();
-  if(session.user.email!==OWNER){await sb.auth.signOut();return loginView("×××©×ª××© ××× ×× ×××¨×©×")}
+  if(session.user.email!==OWNER){await sb.auth.signOut();return loginView("המשתמש הזה לא מורשה")}
   const {data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if(aal.currentLevel!=="aal2"){
     const {data:f}=await sb.auth.mfa.listFactors();
@@ -171,34 +171,34 @@ async function boot(){
   }
   await load(); route(); window.addEventListener("hashchange",route);
 }
-function shell(inner){app.innerHTML=`<div class="center"><div class="login"><img src="assets/logo-light.png" alt="×××××¨ ×¨××××" width="97" height="70">${inner}</div></div>`}
+function shell(inner){app.innerHTML=`<div class="center"><div class="login"><img src="assets/logo-light.png" alt="ליאור רוכמן" width="97" height="70">${inner}</div></div>`}
 function loginView(msg){
-  shell(`<h1>××¢×¨××ª ×××¤×¢××</h1><p class="muted">×× ××¡× ×¨×§ ××××××¨. ×§××©××¨ ×× ××¡× ×××©×× ××'××××× ×©××.</p>
+  shell(`<h1>מערכת ההפעלה</h1><p class="muted">כניסה רק לליאור. קישור כניסה יישלח לג'ימייל שלך.</p>
   ${msg?`<p class="muted" style="color:var(--red)">${esc(msg)}</p>`:""}
-  <button class="btn" id="go">×©××× ×× ×§××©××¨ ×× ××¡×</button>`);
+  <button class="btn" id="go">שלחו לי קישור כניסה</button>`);
   $("#go").onclick=async()=>{$("#go").disabled=true;
     const {error}=await sb.auth.signInWithOtp({email:OWNER,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
-    shell(error?`<h1>××©×× ×× ×¢××</h1><p class="muted">${esc(error.message)}</p>`:`<h1>× ×©×× âï¸</h1><p class="muted">×¤×ª× ××ª ××××× "Your sign-in link" ××'××××× ××××¥ Sign in. ××§××©××¨ ×¤××ª× ××ª ×××¢×¨××ª.</p>`)}
+    shell(error?`<h1>משהו לא עבד</h1><p class="muted">${esc(error.message)}</p>`:`<h1>נשלח ✉️</h1><p class="muted">פתח את המייל "Your sign-in link" בג'ימייל ולחץ Sign in. הקישור פותח את המערכת.</p>`)}
 }
 async function enrollView(){
   const {data,error}=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"Lior OS "+Date.now()});
-  if(error) return shell(`<h1>×©××××</h1><p class="muted">${esc(error.message)}</p>`);
-  shell(`<h1>×××××ª ××-×©××× (×¤×¢× ×××ª)</h1>
-  <p class="muted">×¤×ª× ××ª Google Authenticator ××××¤×× â + â ×¡×¨××§×ª ×§×× QR. ×× ××ª× ××××¤×× ×¢×¦××: "××× ×ª ××¤×ª×" ×××××§ ××ª ××§×× ×©××ª××ª.</p>
+  if(error) return shell(`<h1>שגיאה</h1><p class="muted">${esc(error.message)}</p>`);
+  shell(`<h1>אימות דו-שלבי (פעם אחת)</h1>
+  <p class="muted">פתח את Google Authenticator בטלפון ← + ← סריקת קוד QR. אם אתה בטלפון עצמו: "הזנת מפתח" והדבק את הקוד שמתחת.</p>
   <div class="qr"><img src="${data.totp.qr_code}" alt="QR"></div>
   <p class="path" id="sec">${esc(data.totp.secret)}</p>
   <input id="code" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="one-time-code">
-  <button class="btn" id="ok">×××©××¨</button>`);
-  $("#sec").onclick=()=>{navigator.clipboard?.writeText(data.totp.secret);toast("×××¢×ª×§")};
+  <button class="btn" id="ok">אישור</button>`);
+  $("#sec").onclick=()=>{navigator.clipboard?.writeText(data.totp.secret);toast("הועתק")};
   $("#ok").onclick=async()=>{const {error:e}=await sb.auth.mfa.challengeAndVerify({factorId:data.id,code:$("#code").value.trim()});
-    if(e)return toast("×§×× ×× × ×××, × ×¡× ×©××");location.reload()};
+    if(e)return toast("קוד לא נכון, נסה שוב");location.reload()};
 }
 function mfaView(fid){
-  shell(`<h1>×§×× ××××¤×××§×¦××</h1><p class="muted">6 ××¡×¤×¨××ª ×-Google Authenticator</p>
+  shell(`<h1>קוד מהאפליקציה</h1><p class="muted">6 הספרות מ-Google Authenticator</p>
   <input id="code" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="one-time-code" autofocus>
-  <button class="btn" id="ok">×× ××¡×</button>`);
+  <button class="btn" id="ok">כניסה</button>`);
   const go=async()=>{const {error}=await sb.auth.mfa.challengeAndVerify({factorId:fid,code:$("#code").value.trim()});
-    if(error)return toast("×§×× ×× × ×××");location.reload()};
+    if(error)return toast("קוד לא נכון");location.reload()};
   $("#ok").onclick=go;$("#code").addEventListener("keyup",e=>{if($("#code").value.length===6)go()});
 }
 
@@ -245,42 +245,42 @@ const stale14=w=>w.touched_at&&(Date.now()-new Date(w.touched_at))>14*864e5&&!(w
 const ICON={1:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',2:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',3:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',4:'<circle cx="12" cy="12" r="9"/><path d="M9 8v8M9 8h3a2 2 0 0 1 2 2v6M15 8v0"/>',5:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',6:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 14h9"/>',7:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'};
 const icon=id=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[id]||""}</svg>`;
 const deptName=id=>S.depts.find(d=>d.id===id)?.name||"";
-const kpiName=id=>({center_dates:"×ª××¨×××× ×××¨××××",hitech:"×××××§",calls_held:"×©××××ª",closes:"×¡×××¨××ª"})[id];
+const kpiName=id=>({center_dates:"תאריכים במרכזים",hitech:"הייטק",calls_held:"שיחות",closes:"סגירות"})[id];
 
 // ---------- views ----------
 function frame(active,body){
-  app.innerHTML=`<header><div class="wrap"><a href="#home" aria-label="××¡× ××××ª"><img src="assets/logo-light.png" alt="×××××¨ ×¨××××" width="53" height="38"></a>
-  <div class="days"><b>${daysLeft()}</b><span>×××× ×-1.1</span></div></div></header>
-  <div class="wrap"><nav class="tabs"><a href="#home" class="${active==="home"?"on":""}">×××ª</a><a href="#sunday" class="${active==="sunday"?"on":""}">×¨××©×× â</a><a href="#say" class="${active==="say"?"on":""}">×× ××××¨××</a>
+  app.innerHTML=`<header><div class="wrap"><a href="#home" aria-label="מסך הבית"><img src="assets/logo-light.png" alt="ליאור רוכמן" width="53" height="38"></a>
+  <div class="days"><b>${daysLeft()}</b><span>ימים ל-1.1</span></div></div></header>
+  <div class="wrap"><nav class="tabs"><a href="#home" class="${active==="home"?"on":""}">בית</a><a href="#sunday" class="${active==="sunday"?"on":""}">ראשון ☀</a><a href="#say" class="${active==="say"?"on":""}">מה אומרים</a>
   ${S.depts.map(d=>`<a href="#d/${d.id}" class="${active==d.id?"on":""}">${icon(d.id)}${d.name}</a>`).join("")}</nav>
   ${body}
-  <div class="foot"><span>××¢×¨××ª ×××¤×¢×× Â· ××¨×¡× 2.0</span><button id="out">××¦×××</button></div></div>`;
+  <div class="foot"><span>מערכת ההפעלה · גרסה 2.0</span><button id="out">יציאה</button></div></div>`;
   $("#out").onclick=async()=>{await sb.auth.signOut();location.reload()};
   const on=document.querySelector("nav.tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"center"});
 }
 function kpiCards(ids){
   return `<div class="kpis">${S.kpis.filter(k=>!ids||ids.includes(k.id)).map(k=>{const st=kpiState(k);
-    return `<div class="kpi" data-kid="${k.id}" style="--st:${st.ok?"var(--green)":"var(--red)"}"><button class="plus" data-k="${k.id}" aria-label="××××¡××£ 1 ×${esc(k.label)}">+1</button>
-    <div class="l">${esc(k.label)}</div><div class="n">${k.current} <small>××ª×× ${k.target}</small></div>
-    <div class="w">${st.done?"×××©× â":st.ok?`×××¡××× Â· ××©×××¢: ${st.need}`:`×××××¨ Â· ××©×××¢ ×¦×¨×× ${st.need}`}</div>
-    <div class="bar"><i style="width:${st.pct}%"></i></div>${(()=>{const e=(S.kev||[]).find(x=>x.kpi===k.id);return e?`<div class="src" title="${esc(e.note||"")}">××§××¨: ${esc((e.note||e.source||"").slice(0,48))} Â· ${fmtDate(e.created_at.slice(0,10))}</div>`:`<div class="src">××§××¨: ×¢×× ×××</div>`})()}</div>`}).join("")}</div>`;
+    return `<div class="kpi" data-kid="${k.id}" style="--st:${st.ok?"var(--green)":"var(--red)"}"><button class="plus" data-k="${k.id}" aria-label="להוסיף 1 ל${esc(k.label)}">+1</button>
+    <div class="l">${esc(k.label)}</div><div class="n">${k.current} <small>מתוך ${k.target}</small></div>
+    <div class="w">${st.done?"הושג ✔":st.ok?`במסלול · השבוע: ${st.need}`:`מאחור · השבוע צריך ${st.need}`}</div>
+    <div class="bar"><i style="width:${st.pct}%"></i></div>${(()=>{const e=(S.kev||[]).find(x=>x.kpi===k.id);return e?`<div class="src" title="${esc(e.note||"")}">מקור: ${esc((e.note||e.source||"").slice(0,48))} · ${fmtDate(e.created_at.slice(0,10))}</div>`:`<div class="src">מקור: עוד אין</div>`})()}</div>`}).join("")}</div>`;
 }
-const meta=w=>`<div class="meta">${w.due?`<span class="${w.due<=today()?"d":""}">${w.due<today()?"××××××¨ Â· ":w.due===today()?"×××× Â· ":"×¢× "}${fmtDate(w.due)}</span>`:""}${w.kpi?`<span class="k">×××× ${kpiName(w.kpi)}</span>`:""}<span>${esc(deptName(w.dept))}</span>${w.link&&/^https?:/.test(w.link)?`<a class="chip" href="${esc(w.link)}" target="_blank" rel="noopener">×¤×ª××× â</a>`:""}</div>`;
-const acts=w=>`<button class="ok" data-a="done">${w.on_done_kpi?"××ª×§×××× â":"×××¦×¢ â"}</button><button data-a="snooze">×××¨</button><button data-a="drop" aria-label="×× ×¨×××× ××" title="×× ×¨×××× ××">â</button>`;
+const meta=w=>`<div class="meta">${w.due?`<span class="${w.due<=today()?"d":""}">${w.due<today()?"באיחור · ":w.due===today()?"היום · ":"עד "}${fmtDate(w.due)}</span>`:""}${w.kpi?`<span class="k">מזיז ${kpiName(w.kpi)}</span>`:""}<span>${esc(deptName(w.dept))}</span>${w.link&&/^https?:/.test(w.link)?`<a class="chip" href="${esc(w.link)}" target="_blank" rel="noopener">פתיחה ↗</a>`:""}</div>`;
+const acts=w=>`<button class="ok" data-a="done">${w.on_done_kpi?"התקיימה ✓":"בוצע ✓"}</button><button data-a="snooze">מחר</button><button data-a="drop" aria-label="לא רלוונטי" title="לא רלוונטי">✕</button>`;
 function waitingItems(list){
-  if(!list.length) return `<p class="muted">××× ×××× ×©×××× ××× â</p>`;
+  if(!list.length) return `<p class="muted">אין כלום שמחכה כאן ✔</p>`;
   return `<div class="list">${list.map(w=>`<div class="item" data-w="${w.id}"><div class="t"><p>${esc(w.title)}</p>${meta(w)}</div>
     <div class="acts">${acts(w)}</div></div>`).join("")}</div>`;
 }
 const M=id=>S.metrics.find(m=>m.id===id);
 function funnelStrip(){const a=M("leads_7d"),b=M("clicked_7d"),c=M("booked_7d"),o=M("orgs_waiting_me");if(!a&&!o)return"";
-  return `<div class="funnel">${a?`<span>××©×¤× 7 ××××:</span> <b>${a.value}</b> <i>×××××</i> â <b>${b?b.value:0}</b> <i>×××¦× ×¢× ×××××</i> â <b>${c?c.value:0}</b> <i>×§××¢× ×©×××</i>`:""}
-  ${o?`<span style="margin-inline-start:auto">××¨××× ×× ×©××××× ×× ××××: <b>${o.value}</b></span>`:""}</div>`}
+  return `<div class="funnel">${a?`<span>משפך 7 ימים:</span> <b>${a.value}</b> <i>לידים</i> ← <b>${b?b.value:0}</b> <i>לחצו על היומן</i> ← <b>${c?c.value:0}</b> <i>קבעו שיחה</i>`:""}
+  ${o?`<span style="margin-inline-start:auto">ארגונים שמחכים לך היום: <b>${o.value}</b></span>`:""}</div>`}
 function searchWire(){const q=$("#q");if(!q)return;q.oninput=()=>{const t=q.value.trim();const box=$("#sres");if(t.length<2){box.innerHTML="";return}
   const hits=S.tools.filter(x=>(x.status==="active"||x.status==="place")&&((x.name||"")+" "+(x.trigger||"")+" "+(x.output||"")).includes(t)).slice(0,8);
   box.innerHTML=hits.length?hits.map(x=>`<div class="item"><div class="t"><p><b>${esc(x.name)}</b> <span class="chip">${esc(deptName(x.dept))}</span></p>
-   ${x.trigger?`<span class="muted">××××¨××: ${esc(x.trigger)}</span>`:""}</div>${/^https?:/.test(x.output||"")?`<a class="btn" style="padding:6px 12px" href="${esc(x.output)}" target="_blank" rel="noopener">×¤×ª××× â</a>`:`<span class="path" data-copy="${esc(x.output||"")}">××¢×ª×§×ª × ×ª××</span>`}</div>`).join(""):`<p class="muted">×× × ××¦×. ×ª××× ×× "×¤×ª× ×× ${esc(t)}" ××××¦×.</p>`;
-  box.querySelectorAll("[data-copy]").forEach(e=>e.onclick=()=>{navigator.clipboard?.writeText(e.dataset.copy);toast("×× ×ª×× ×××¢×ª×§")})}}
+   ${x.trigger?`<span class="muted">אומרים: ${esc(x.trigger)}</span>`:""}</div>${/^https?:/.test(x.output||"")?`<a class="btn" style="padding:6px 12px" href="${esc(x.output)}" target="_blank" rel="noopener">פתיחה ↗</a>`:`<span class="path" data-copy="${esc(x.output||"")}">העתקת נתיב</span>`}</div>`).join(""):`<p class="muted">לא נמצא. תגיד לי "פתח לי ${esc(t)}" ואמצא.</p>`;
+  box.querySelectorAll("[data-copy]").forEach(e=>e.onclick=()=>{navigator.clipboard?.writeText(e.dataset.copy);toast("הנתיב הועתק")})}}
 function home(){
   const t=today();
   const ranked=S.waiting.filter(w=>!stale14(w)).map(w=>({w,s:rank(w)})).filter(x=>x.s>=0).sort((a,b)=>(b.s-a.s)||((a.w.due||"9")>(b.w.due||"9")?1:-1)).map(x=>x.w);
@@ -291,26 +291,26 @@ function home(){
   const stale=S.tools.filter(x=>x.status==="active"&&x.expected_every_hours&&x.last_run_at&&(Date.now()-new Date(x.last_run_at))/36e5>x.expected_every_hours*1.25);
   const failed=S.tools.filter(x=>x.last_status==="fail"&&x.kind!=="gate");  // a gate that rejected a draft did its job, not a failure
   const never=S.tools.filter(x=>x.status==="active"&&x.expected_every_hours&&!x.last_run_at&&x.created_at&&(Date.now()-new Date(x.created_at))/36e5>x.expected_every_hours*1.25);
-  const alerts=[...failed.map(x=>`${esc(x.name)}: ××¨××¦× ××××¨×× × × ××©××`),...stale.map(x=>`${esc(x.name)}: ×× ×¨×¥ ×××× (${ago(x.last_run_at)})`),...never.map(x=>`${esc(x.name)}: ××××¨ ××¨××¥ ××× ××¢×× ×× ×¨×¥`)];
+  const alerts=[...failed.map(x=>`${esc(x.name)}: הריצה האחרונה נכשלה`),...stale.map(x=>`${esc(x.name)}: לא רץ בזמן (${ago(x.last_run_at)})`),...never.map(x=>`${esc(x.name)}: אמור לרוץ לבד ועוד לא רץ`)];
   const mir=S.tools.find(x=>x.id==="mirror-doc"), ilHour=Number(new Date().toLocaleString("en-US",{timeZone:"Asia/Jerusalem",hour:"numeric",hour12:false}));
-  if(mir&&ilHour>=8&&(!mir.last_run_at||new Date(mir.last_run_at).toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"})!==t)) alerts.push("××¡×× ×××¨×× ×× × ××ª× ××××§×¨: ×××× ×©× 08:02 ×§×¨× ××¨×¡× ××©× ×");
-  const oq=M("os_queue"); if(oq&&Number(oq.value)>0) alerts.push(`${oq.value} ×©××¨××ª os_log ×ª×§××¢××ª ××ª××¨ ××××©× (×××©××× ××¨××¦× ××××)`);
+  if(mir&&ilHour>=8&&(!mir.last_run_at||new Date(mir.last_run_at).toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"})!==t)) alerts.push("מסמך המראה לא נכתב הבוקר: הבוט של 08:02 קרא גרסה ישנה");
+  const oq=M("os_queue"); if(oq&&Number(oq.value)>0) alerts.push(`${oq.value} שורות os_log תקועות בתור במחשב (יישלחו בריצה הבאה)`);
   const dec=S.waiting.filter(w=>w.source==="sunday-decision");
   frame("home",`
   ${alerts.length?`<div class="red" role="alert" style="margin-top:14px">${alerts.join("<br>")}</div>`:""}
-  <h2>4 ×××¡×¤×¨×× <small>×¢× 1.1.2027</small></h2>${kpiCards()}
-  <h2>×××× <small>${top.length?`${top.length} ×××¨××, ××¤× ×× ×©×××× ××¡×¤×¨`:""}</small></h2>
-  ${top.length?`<div class="today"><div class="hero" data-w="${top[0].id}"><div class="lbl">â ××× ××©×× ×¢××©××</div><p class="tt">${esc(top[0].title)}</p>${meta(top[0])}<div class="acts">${acts(top[0])}</div></div>${waitingItems(top.slice(1))}</div>`
-   :`<div class="empty"><div class="big" aria-hidden="true">â</div><b>××× × ×§× ×××××</b><p class="muted">××× ×©×× ×××¨ ×©×××× ××. ××× ××× ××©××× ×××ª ×©××××× ××¡×¤×¨.</p></div>`}
-  ${dec.length?`<div class="decs"><span>×××××××ª ×©× ××©×××¢:</span>${dec.map(w=>`<b>${esc(w.title.replace("××××× ××©×××¢: ",""))}</b>`).join("")}</div>`:""}
-  <div class="add"><input id="nt" aria-label="××××¡××£ ××©×××" placeholder="××××¡××£: &quot;×××ª×§×©×¨ ××©××¨× ×××¨&quot;" autocomplete="off"><select id="nd" aria-label="××××¨">${S.depts.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select><button id="na">×××¡×¤×</button></div><div class="guess" id="ng"></div>
-  <div class="search"><input id="q" aria-label="×¤×ª× ××" placeholder="×¤×ª× ××â¦ (×××, ×§×××¥ ×× ×××¨)" autocomplete="off"><div class="sres" id="sres"></div></div>
-  <details class="more"><summary>×¢××: ××©×¤×, ×× ×¨×¥ ×××, ×××××¨××</summary>
+  <h2>4 המספרים <small>עד 1.1.2027</small></h2>${kpiCards()}
+  <h2>היום <small>${top.length?`${top.length} דברים, לפי מה שמזיז מספר`:""}</small></h2>
+  ${top.length?`<div class="today"><div class="hero" data-w="${top[0].id}"><div class="lbl">★ הכי חשוב עכשיו</div><p class="tt">${esc(top[0].title)}</p>${meta(top[0])}<div class="acts">${acts(top[0])}</div></div>${waitingItems(top.slice(1))}</div>`
+   :`<div class="empty"><div class="big" aria-hidden="true">✓</div><b>הכל נקי להיום</b><p class="muted">אין שום דבר שמחכה לך. זמן טוב לשיחה אחת שמזיזה מספר.</p></div>`}
+  ${dec.length?`<div class="decs"><span>ההחלטות של השבוע:</span>${dec.map(w=>`<b>${esc(w.title.replace("החלטה לשבוע: ",""))}</b>`).join("")}</div>`:""}
+  <div class="add"><input id="nt" aria-label="להוסיף משימה" placeholder="להוסיף: &quot;להתקשר לשירה מחר&quot;" autocomplete="off"><select id="nd" aria-label="מדור">${S.depts.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select><button id="na">הוספה</button></div><div class="guess" id="ng"></div>
+  <div class="search"><input id="q" aria-label="פתח לי" placeholder="פתח לי… (כלי, קובץ או חדר)" autocomplete="off"><div class="sres" id="sres"></div></div>
+  <details class="more"><summary>עוד: משפך, מה רץ לבד, המדורים</summary>
   ${funnelStrip()}
-  <h2>×× ×××¢×¨××ª ×¢×©×ª× ××× <small>${last?"××× ××× ××¡× ××§××××ª":"×-24 ××©×¢××ª ××××¨×× ××ª"}</small></h2>
-  <div class="list feed">${feed.length?feed.slice(0,5).map(r=>`<div class="item"><span class="dot ${r.status==="fail"?"f":""}"></span><div class="t"><p>${esc(S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)}: ${esc(r.summary||"")}</p><span class="muted">${ago(r.created_at)}</span></div></div>`).join(""):`<p class="muted">×¢×× ×× × ×× ×¡× ×¨××¦××ª.</p>`}</div>
-  <h2>×××××¨××</h2><div class="depts">${S.depts.map(d=>{const n=S.waiting.filter(w=>w.dept===d.id).length;
-    return `<a class="dept" href="#d/${d.id}">${icon(d.id)}<b>${d.name}</b><span>${n} ××××× ××</span></a>`}).join("")}</div></details>`);
+  <h2>מה המערכת עשתה לבד <small>${last?"מאז הכניסה הקודמת":"ב-24 השעות האחרונות"}</small></h2>
+  <div class="list feed">${feed.length?feed.slice(0,5).map(r=>`<div class="item"><span class="dot ${r.status==="fail"?"f":""}"></span><div class="t"><p>${esc(S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)}: ${esc(r.summary||"")}</p><span class="muted">${ago(r.created_at)}</span></div></div>`).join(""):`<p class="muted">עוד לא נכנסו ריצות.</p>`}</div>
+  <h2>המדורים</h2><div class="depts">${S.depts.map(d=>{const n=S.waiting.filter(w=>w.dept===d.id).length;
+    return `<a class="dept" href="#d/${d.id}">${icon(d.id)}<b>${d.name}</b><span>${n} מחכים לך</span></a>`}).join("")}</div></details>`);
   try{setTimeout(()=>localStorage.setItem("os_seen",new Date().toISOString()),3000)}catch(e){}
   wire();searchWire();
 }
@@ -329,18 +329,18 @@ function dept(id){
   <h2>${esc(d.name)}</h2>
   ${DEPT_KPI[id]?kpiCards(DEPT_KPI[id]):""}
   ${(()=>{const dm=S.metrics.filter(m=>m.dept===id&&!m.id.startsWith("src_"));return dm.length?`<div class="nums" style="margin-top:10px">${dm.slice(0,6).map(m=>`<div><b>${Number(m.value).toLocaleString("he-IL")}</b><span>${esc(m.label)}</span></div>`).join("")}</div>`:""})()}
-  ${(()=>{if(id!==1)return "";const ch=S.metrics.filter(m=>m.id.startsWith("src_")).sort((a,b)=>b.value-a.value);const tot=ch.reduce((a,m)=>a+Number(m.value),0);if(!ch.length)return "";return `<h2>××××¤× ××××¢× ×××××× <small>7 ××××, ××¤× ××§××¨ ××§××©××¨ ××©××××</small></h2><div class="card">${tot?ch.filter(m=>m.value>0).map(m=>`<div class="chrow"><span>${esc(m.label.replace("××××× 7 ××××: ",""))}</span><i style="width:${Math.round(m.value/tot*100)}%"></i><b>${m.value}</b></div>`).join(""):`<p class="muted">××× ×¢×××× ××××× ×¢× ××§××¨ ××©×××¢ ××××¨××</p>`}</div>`})()}
-  <div class="nums" style="margin-top:10px"><div><b>${waiting.length}</b><span>××××× ××</span></div><div><b>${week}</b><span>×¨××¦××ª ××©×××¢</span></div><div><b>${live}/${tools.length}</b><span>×××× ×××××¨××</span></div></div>
-  ${rooms.length?`<h2>××××¨××</h2><div class="rooms">${rooms.map(r=>`<a href="${esc(r.output)}" target="_blank" rel="noopener">${esc(r.name)} â</a>`).join("")}</div>`:""}
-  ${pfiles.length?`<h2>××¡×××× ×××§××××ª <small>× ×¤×ª×××, ×× ×¨×¦××</small></h2><div class="rooms">${pfiles.map(r=>`<span class="path" data-copy="${esc(r.output||"")}">${esc(r.name)}</span>`).join("")}</div>`:""}
-  <h2>×× ×××× ×× ×××××¨</h2>${waitingItems(waiting)}
-  <h2>××××× <small>×× ××××¨×× Â· ×¨×¥ ×××? Â· ×¨××¦× ×××¨×× × Â· ×××¤× ××ª××¦××</small></h2>
-  <div class="tools-wrap"><table><thead><tr><th></th><th>×××</th><th>×× ××××¨××</th><th class="hm">×¨×¥</th><th>×¨××¦× ×××¨×× ×</th><th>×××¤× ××ª××¦××</th></tr></thead><tbody>
+  ${(()=>{if(id!==1)return "";const ch=S.metrics.filter(m=>m.id.startsWith("src_")).sort((a,b)=>b.value-a.value);const tot=ch.reduce((a,m)=>a+Number(m.value),0);if(!ch.length)return "";return `<h2>מאיפה הגיעו הלידים <small>7 ימים, לפי מקור הקישור לשאלון</small></h2><div class="card">${tot?ch.filter(m=>m.value>0).map(m=>`<div class="chrow"><span>${esc(m.label.replace("לידים 7 ימים: ",""))}</span><i style="width:${Math.round(m.value/tot*100)}%"></i><b>${m.value}</b></div>`).join(""):`<p class="muted">אין עדיין לידים עם מקור בשבוע האחרון</p>`}</div>`})()}
+  <div class="nums" style="margin-top:10px"><div><b>${waiting.length}</b><span>מחכים לך</span></div><div><b>${week}</b><span>ריצות השבוע</span></div><div><b>${live}/${tools.length}</b><span>כלים מחוברים</span></div></div>
+  ${rooms.length?`<h2>החדרים</h2><div class="rooms">${rooms.map(r=>`<a href="${esc(r.output)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a>`).join("")}</div>`:""}
+  ${pfiles.length?`<h2>מסמכים ומקומות <small>נפתחים, לא רצים</small></h2><div class="rooms">${pfiles.map(r=>`<span class="path" data-copy="${esc(r.output||"")}">${esc(r.name)}</span>`).join("")}</div>`:""}
+  <h2>מה מחכה לך במדור</h2>${waitingItems(waiting)}
+  <h2>הכלים <small>מה אומרים · רץ לבד? · ריצה אחרונה · איפה התוצאה</small></h2>
+  <div class="tools-wrap"><table><thead><tr><th></th><th>כלי</th><th>מה אומרים</th><th class="hm">רץ</th><th>ריצה אחרונה</th><th>איפה התוצאה</th></tr></thead><tbody>
   ${tools.map(x=>`<tr><td><span class="dot ${x.last_status==="fail"?"f":x.last_run_at?"":"n"}"></span></td><td><b>${esc(x.name)}</b></td><td>${esc(x.trigger||"")}</td><td class="hm">${esc(x.runs||"")}</td>
   <td>${ago(x.last_run_at)}${x.last_summary?`<div class="muted">${esc(x.last_summary)}</div>`:""}</td>
-  <td>${/^https?:/.test(x.output||"")?`<a href="${esc(x.output)}" target="_blank" rel="noopener">×¤×ª××× â</a>`:x.output&&/[\\/]/.test(x.output)?`<span class="path" title="${esc(x.output)}" data-copy="${esc(x.output)}">××¢×ª×§×ª × ×ª××</span>`:esc(x.output||"")}</td></tr>`).join("")}
+  <td>${/^https?:/.test(x.output||"")?`<a href="${esc(x.output)}" target="_blank" rel="noopener">פתיחה ↗</a>`:x.output&&/[\\/]/.test(x.output)?`<span class="path" title="${esc(x.output)}" data-copy="${esc(x.output)}">העתקת נתיב</span>`:esc(x.output||"")}</td></tr>`).join("")}
   </tbody></table></div>
-  <h2>×××¡×××¨××</h2><div class="list feed">${runs.length?runs.map(r=>`<div class="item"><span class="dot ${r.status==="fail"?"f":""}"></span><div class="t"><p>${esc(S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)}: ${esc(r.summary||"")}</p><span class="muted">${new Date(r.created_at).toLocaleString("he-IL",{dateStyle:"short",timeStyle:"short"})}</span></div></div>`).join(""):`<p class="muted">×¢×× ××× ×¨××¦××ª ×××××¨.</p>`}</div>`);
+  <h2>היסטוריה</h2><div class="list feed">${runs.length?runs.map(r=>`<div class="item"><span class="dot ${r.status==="fail"?"f":""}"></span><div class="t"><p>${esc(S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)}: ${esc(r.summary||"")}</p><span class="muted">${new Date(r.created_at).toLocaleString("he-IL",{dateStyle:"short",timeStyle:"short"})}</span></div></div>`).join(""):`<p class="muted">עוד אין ריצות במדור.</p>`}</div>`);
   wire();
 }
 function sunday(){
@@ -351,62 +351,62 @@ function sunday(){
   const health=S.runs.find(r=>r.tool_id==="os-health");
   const old=S.waiting.filter(stale14);
   const idle=S.tools.filter(x=>x.status==="active"&&(!x.review_after||x.review_after<=t)&&(x.last_run_at?(Date.now()-new Date(x.last_run_at))>30*864e5:(x.created_at&&(Date.now()-new Date(x.created_at))>30*864e5)));
-  const kRows=S.kpis.map(k=>{const st=kpiState(k);return `<tr><td><b>${esc(k.label)}</b></td><td>${k.current} ××ª×× ${k.target}</td><td><span class="st" style="--st:${st.ok?"var(--green)":"var(--red)"}">${st.done?"×××©×":st.ok?"×××¡×××":"×××××¨"}</span></td><td>××©×××¢ ×¦×¨××: <b>${st.need}</b></td></tr>`}).join("");
+  const kRows=S.kpis.map(k=>{const st=kpiState(k);return `<tr><td><b>${esc(k.label)}</b></td><td>${k.current} מתוך ${k.target}</td><td><span class="st" style="--st:${st.ok?"var(--green)":"var(--red)"}">${st.done?"הושג":st.ok?"במסלול":"מאחור"}</span></td><td>השבוע צריך: <b>${st.need}</b></td></tr>`}).join("");
   frame("sunday",`
-  <h2>××¡×§××¨× ×©× ×¨××©×× <small>15 ××§××ª Â· ${new Date().toLocaleDateString("he-IL")}</small></h2>
-  <div class="tools-wrap"><table><thead><tr><th>××¡×¤×¨</th><th>×××¤× ×× ×</th><th>××¦×</th><th>××©×××¢</th></tr></thead><tbody>${kRows}</tbody></table></div>
+  <h2>הסקירה של ראשון <small>15 דקות · ${new Date().toLocaleDateString("he-IL")}</small></h2>
+  <div class="tools-wrap"><table><thead><tr><th>מספר</th><th>איפה אני</th><th>מצב</th><th>השבוע</th></tr></thead><tbody>${kRows}</tbody></table></div>
   ${funnelStrip()}
-  <h2>1. ×× ×ª×§××¢ <small>× ××× ×¤×¢×××× ×××¢××, ×× ××××××¨ ×©× 3 ×××× ×××¢××</small></h2>${waitingItems(stuck)}
-  <h2>2. ×©×¢×ª ×××¤×× ×× ×××¨×××× <small>×× ×× ×©×¦×¨×× ×××××¨ ×××× ××©×××¢ (${calls.length}). ××¡×× ×× ××××¨ ×××¨××× ××</small></h2>${calls.length?`<div class="card">${calls.map(w=>`<div class="crow"><span>${esc(w.title)}</span><i>${fmtDate(w.due)}</i></div>`).join("")}${calls[0].link?`<a class="btn" style="margin-top:10px;display:inline-block" href="${esc(calls[0].link)}" target="_blank" rel="noopener">×××¨ ×××¨××× ×× â</a>`:""}</div>`:`<p class="muted">××× ×××¨××ª ××©×××¢ â</p>`}
-  <h2>3. ××× ×¨×¦× ××××× ××©×××¢</h2>
-  <div class="nums"><div><b>${runs.length}</b><span>×¨××¦××ª ×-7 ××××</span></div><div><b>${fails.length}</b><span>× ××©××</span></div><div><b>${S.waiting.length}</b><span>×¤×ª×××× ××¦××</span></div></div>
+  <h2>1. מה תקוע <small>נדחה פעמיים ומעלה, או באיחור של 3 ימים ומעלה</small></h2>${waitingItems(stuck)}
+  <h2>2. שעת טלפונים למרכזים <small>כל מי שצריך לחזור אליו השבוע (${calls.length}). מסמנים בחדר הארגונים</small></h2>${calls.length?`<div class="card">${calls.map(w=>`<div class="crow"><span>${esc(w.title)}</span><i>${fmtDate(w.due)}</i></div>`).join("")}${calls[0].link?`<a class="btn" style="margin-top:10px;display:inline-block" href="${esc(calls[0].link)}" target="_blank" rel="noopener">חדר הארגונים ↗</a>`:""}</div>`:`<p class="muted">אין חזרות השבוע ✔</p>`}
+  <h2>3. איך רצו הכלים השבוע</h2>
+  <div class="nums"><div><b>${runs.length}</b><span>ריצות ב-7 ימים</span></div><div><b>${fails.length}</b><span>נכשלו</span></div><div><b>${S.waiting.length}</b><span>פתוחים אצלך</span></div></div>
   ${fails.length?`<div class="red" style="margin-top:10px">${fails.slice(0,6).map(r=>esc((S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)+": "+(r.summary||""))).join("<br>")}</div>`:""}
-  <p class="muted" style="margin-top:8px">${health?esc(health.summary)+" Â· "+ago(health.created_at):"××××§×ª ×××¨××××ª ×¨×¦× ××¨××©×× ××××§×¨"}</p>
-  <h2>×××× ×©××××© <small>××× ×××¢×¨××ª ×¢××××ª ××©××××</small></h2>
-  <div class="card" style="margin-bottom:10px"><div class="crow"><span>× ××§× ×"×××× ×¤×¢×" ××©×××¢</span><b>${(S.some||[]).filter(x=>x.closed_at&&(Date.now()-new Date(x.closed_at))<7*864e5).length}, × ×©××¨× ${S.waiting.length} ×¤×ª××××ª</b></div>
-  <div class="crow"><span>×××× ××©×××¢ ×©××× ×¡××× ×ª ××©××</span><b>${S.markDays??0} ××ª×× 7</b></div>
-  ${(()=>{const f=[...new Set(S.runs.filter(r=>(r.summary||"").includes("×¨×¥ ××× ×××××")&&(Date.now()-new Date(r.created_at))<7*864e5).map(r=>S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id))];return `<div class="crow"><span>×××× ×©×©××× ××××× ××©×××¢</span><b>${f.length?esc(f.join(", ")):"××£ ××× â"}</b></div>`})()}</div>
-  <div class="nums"><div><b>${S.use?.closed??"?"}</b><span>×¡××¨×ª ××©×××¢</span></div><div><b>${S.use?.added??"?"}</b><span>× ××¡×¤× ××©×××¢</span></div><div><b>${S.use?((S.use.closed>=S.use.added?"+":"")+(S.use.closed-S.use.added)):"?"}</b><span>××××</span></div></div>
-  ${old.length?`<h2>××¡×××¨ ×× ×××©×××¨? <small>${old.length} ××©××××ª ×©×× × ××¢×ª ××× 14 ×××</small></h2><div class="list">${old.map(w=>`<div class="item" data-o="${w.id}"><div class="t"><p>${esc(w.title)}</p><span class="muted">${esc(deptName(w.dept))} Â· × ××¢×ª ××××¨×× × ${ago(w.touched_at)}</span></div><div class="acts"><button data-k="keep">×××©×××¨</button><button data-k="close">××¡×××¨</button></div></div>`).join("")}</div>`:""}
-  ${idle.length?`<h2>×××× ×©×× ×¨×¦× 30 ××× <small>${idle.length}. ××× ×××© × ×× ×¡ ×¨×§ ×× ××× ×××¦× ×× ××ª×××, ×× ×©××× ×××× ××¡×¤×¨</small></h2><div class="list">${idle.map(x=>`<div class="item" data-tl="${esc(x.id)}"><div class="t"><p><b>${esc(x.name)}</b></p><span class="muted">${esc(deptName(x.dept))} Â· ${ago(x.last_run_at)}</span></div><div class="acts"><button data-k="keep">×××©×××¨</button><button data-k="merge">××××</button><button data-k="arch">×××¨××</button></div></div>`).join("")}</div>`:`<p class="muted" style="margin-top:8px">××× ×××× ×©×¢××× 30 ××× â</p>`}
-  ${(S.some||[]).length?`<details class="more"><summary>×××× ×¤×¢× (${S.some.length})</summary><div class="list">${S.some.map(w=>`<div class="item" data-sd="${w.id}"><div class="t"><p>${esc(w.title)}</p><span class="muted">${esc(deptName(w.dept))}</span></div><div class="acts"><button data-k="back">××××××¨</button></div></div>`).join("")}</div></details>`:""}
-  <h2>4. ×©×××© ××××××ª ××©×××¢ <small>×× ××× ×××× ××ª 4 ×××¡×¤×¨××. ×××¤××¢× ××¨××© ××¡× ××××ª ×¢× ×©××ª</small></h2>
-  ${(()=>{const cur=S.waiting.filter(w=>w.source==="sunday-decision");return cur.length?waitingItems(cur):`<div class="dec">${[1,2,3].map(i=>`<input id="dc${i}" placeholder="××××× ${i}${i===1?": ×××©× '×©×¢×ª ×××¤×× ×× ×××¨×××× ×××× ×©×××©×'":""}">`).join("")}<button class="btn" id="dsave">×©×××¨×ª ×××××××ª</button></div>`})()}
-  <h2>5. ×¡×××</h2><button class="btn" id="sdone">×¡××××ª× ××ª ××¡×§××¨×</button>`);
+  <p class="muted" style="margin-top:8px">${health?esc(health.summary)+" · "+ago(health.created_at):"בדיקת הבריאות רצה בראשון בבוקר"}</p>
+  <h2>מדדי שימוש <small>האם המערכת עובדת בשבילך</small></h2>
+  <div class="card" style="margin-bottom:10px"><div class="crow"><span>נוקו ל"אולי פעם" השבוע</span><b>${(S.some||[]).filter(x=>x.closed_at&&(Date.now()-new Date(x.closed_at))<7*864e5).length}, נשארו ${S.waiting.length} פתוחות</b></div>
+  <div class="crow"><span>ימים השבוע שבהם סימנת משהו</span><b>${S.markDays??0} מתוך 7</b></div>
+  ${(()=>{const f=[...new Set(S.runs.filter(r=>(r.summary||"").includes("רץ בלי דיווח")&&(Date.now()-new Date(r.created_at))<7*864e5).map(r=>S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id))];return `<div class="crow"><span>כלים ששכחו לדווח השבוע</span><b>${f.length?esc(f.join(", ")):"אף אחד ✓"}</b></div>`})()}</div>
+  <div class="nums"><div><b>${S.use?.closed??"?"}</b><span>סגרת השבוע</span></div><div><b>${S.use?.added??"?"}</b><span>נוספו השבוע</span></div><div><b>${S.use?((S.use.closed>=S.use.added?"+":"")+(S.use.closed-S.use.added)):"?"}</b><span>מאזן</span></div></div>
+  ${old.length?`<h2>לסגור או להשאיר? <small>${old.length} משימות שלא נגעת בהן 14 יום</small></h2><div class="list">${old.map(w=>`<div class="item" data-o="${w.id}"><div class="t"><p>${esc(w.title)}</p><span class="muted">${esc(deptName(w.dept))} · נגעת לאחרונה ${ago(w.touched_at)}</span></div><div class="acts"><button data-k="keep">להשאיר</button><button data-k="close">לסגור</button></div></div>`).join("")}</div>`:""}
+  ${idle.length?`<h2>כלים שלא רצו 30 יום <small>${idle.length}. כלי חדש נכנס רק אם כלי יוצא או מתאחד, או שהוא מזיז מספר</small></h2><div class="list">${idle.map(x=>`<div class="item" data-tl="${esc(x.id)}"><div class="t"><p><b>${esc(x.name)}</b></p><span class="muted">${esc(deptName(x.dept))} · ${ago(x.last_run_at)}</span></div><div class="acts"><button data-k="keep">להשאיר</button><button data-k="merge">לאחד</button><button data-k="arch">לארכב</button></div></div>`).join("")}</div>`:`<p class="muted" style="margin-top:8px">אין כלים שעמדו 30 יום ✔</p>`}
+  ${(S.some||[]).length?`<details class="more"><summary>אולי פעם (${S.some.length})</summary><div class="list">${S.some.map(w=>`<div class="item" data-sd="${w.id}"><div class="t"><p>${esc(w.title)}</p><span class="muted">${esc(deptName(w.dept))}</span></div><div class="acts"><button data-k="back">להחזיר</button></div></div>`).join("")}</div></details>`:""}
+  <h2>4. שלוש החלטות לשבוע <small>מה הכי מזיז את 4 המספרים. יופיעו בראש מסך הבית עד שבת</small></h2>
+  ${(()=>{const cur=S.waiting.filter(w=>w.source==="sunday-decision");return cur.length?waitingItems(cur):`<div class="dec">${[1,2,3].map(i=>`<input id="dc${i}" placeholder="החלטה ${i}${i===1?": למשל 'שעת טלפונים למרכזים ביום שלישי'":""}">`).join("")}<button class="btn" id="dsave">שמירת ההחלטות</button></div>`})()}
+  <h2>5. סיום</h2><button class="btn" id="sdone">סיימתי את הסקירה</button>`);
   wire();
   document.querySelectorAll("[data-o] [data-k]").forEach(b=>b.onclick=async()=>{const id=+b.closest("[data-o]").dataset.o;
     const patch=b.dataset.k==="keep"?{touched_at:new Date().toISOString()}:{status:"dropped",closed_at:new Date().toISOString()};
-    const {error}=await sb.from("waiting").update(patch).eq("id",id);if(error)return toast("×©××××: "+error.message);
-    if(b.dataset.k==="keep")Object.assign(S.waiting.find(x=>x.id===id),patch);else S.waiting=S.waiting.filter(x=>x.id!==id);toast(b.dataset.k==="keep"?"× ×©××¨ â":"× ×¡××¨");route();});
+    const {error}=await sb.from("waiting").update(patch).eq("id",id);if(error)return toast("שגיאה: "+error.message);
+    if(b.dataset.k==="keep")Object.assign(S.waiting.find(x=>x.id===id),patch);else S.waiting=S.waiting.filter(x=>x.id!==id);toast(b.dataset.k==="keep"?"נשאר ✔":"נסגר");route();});
   document.querySelectorAll("[data-tl] [data-k]").forEach(b=>b.onclick=async()=>{const id=b.closest("[data-tl]").dataset.tl,k=b.dataset.k,x=S.tools.find(y=>y.id===id);
     const patch=k==="arch"?{status:"archived"}:{review_after:addDays(t,30)};
-    const {error}=await sb.from("tools").update(patch).eq("id",id);if(error)return toast("×©××××: "+error.message);Object.assign(x,patch);
-    if(k==="merge"){const r=await sb.from("waiting").insert({title:`×××× ××ª "${x.name}" ×¢× ××× ×§×¨××: ××××× ×× "×ª××× ××ª ${x.name}" ×××¦××¢ ×¢× ××`,dept:6,source:"sunday-usage"}).select().single();if(!r.error)S.waiting.push(r.data);}
-    toast(k==="arch"?"×××¢××¨ ×××¨××××":k==="merge"?"× ××¡×£ ××××××":"× ×©××¨ ×-30 ×××");route();});
+    const {error}=await sb.from("tools").update(patch).eq("id",id);if(error)return toast("שגיאה: "+error.message);Object.assign(x,patch);
+    if(k==="merge"){const r=await sb.from("waiting").insert({title:`לאחד את "${x.name}" עם כלי קרוב: להגיד לי "תאחד את ${x.name}" ואציע עם מה`,dept:6,source:"sunday-usage"}).select().single();if(!r.error)S.waiting.push(r.data);}
+    toast(k==="arch"?"הועבר לארכיון":k==="merge"?"נוסף לאיחוד":"נשאר ל-30 יום");route();});
   document.querySelectorAll("[data-sd] [data-k=back]").forEach(b=>b.onclick=async()=>{const id=+b.closest("[data-sd]").dataset.sd;
-    const {data,error}=await sb.from("waiting").update({status:"open",closed_at:null,touched_at:new Date().toISOString()}).eq("id",id).select().single();if(error)return toast("×©××××: "+error.message);
-    S.some=S.some.filter(x=>x.id!==id);S.waiting.push(data);toast("×××¨ ××¨×©××× â");route();});
+    const {data,error}=await sb.from("waiting").update({status:"open",closed_at:null,touched_at:new Date().toISOString()}).eq("id",id).select().single();if(error)return toast("שגיאה: "+error.message);
+    S.some=S.some.filter(x=>x.id!==id);S.waiting.push(data);toast("חזר לרשימה ✔");route();});
   const ds=$("#dsave"); if(ds) ds.onclick=async()=>{const sat=addDays(t,(6-new Date(t+"T12:00:00").getDay()+7)%7);
-    const rows=[1,2,3].map(i=>$("#dc"+i).value.trim()).filter(Boolean).map(x=>{const g=guess(x);return {title:"××××× ××©×××¢: "+x,dept:g.dept,kpi:g.kpi,due:sat,source:"sunday-decision"}});
-    if(!rows.length)return toast("×××ª×× ××¤×××ª ××××× ×××ª");
-    const {data,error}=await sb.from("waiting").insert(rows).select(); if(error)return toast("×©××××: "+error.message);
-    S.waiting.push(...data);toast("× ×©××¨ â");route();};
-  $("#sdone").onclick=async()=>{const {error}=await sb.from("runs").insert({tool_id:"sunday-review",dept:7,status:"ok",summary:"×¡×§××¨×ª ×¨××©×× ×××©×××"});
-    if(error)return toast("×©××××: "+error.message);toast("× ×¨×©× â ×©×××¢ ×××");};
+    const rows=[1,2,3].map(i=>$("#dc"+i).value.trim()).filter(Boolean).map(x=>{const g=guess(x);return {title:"החלטה לשבוע: "+x,dept:g.dept,kpi:g.kpi,due:sat,source:"sunday-decision"}});
+    if(!rows.length)return toast("לכתוב לפחות החלטה אחת");
+    const {data,error}=await sb.from("waiting").insert(rows).select(); if(error)return toast("שגיאה: "+error.message);
+    S.waiting.push(...data);toast("נשמר ✔");route();};
+  $("#sdone").onclick=async()=>{const {error}=await sb.from("runs").insert({tool_id:"sunday-review",dept:7,status:"ok",summary:"סקירת ראשון הושלמה"});
+    if(error)return toast("שגיאה: "+error.message);toast("נרשם ✔ שבוע טוב");};
 }
-// "×× ×× × ××××¨ ××× ×§××¨×": built live from the tools table (no separate doc to keep in sync)
+// "מה אני אומר ומה קורה": built live from the tools table (no separate doc to keep in sync)
 function say(){
   const act=S.tools.filter(x=>x.status==="active");
-  const spoken=act.filter(x=>(x.trigger||"").trim()&&!/^×××××××/.test(x.trigger)).sort((a,b)=>a.dept-b.dept);
-  const auto=act.filter(x=>x.expected_every_hours||/^×××××××/.test(x.trigger||"")).sort((a,b)=>(a.expected_every_hours||9e9)-(b.expected_every_hours||9e9));
-  const every=h=>!h?"":h<=30?"×× ×××":h<=200?"×× ×©×××¢":h<=800?"×× ××××©":"×¤×¢× ××¨××¢×× ×××¢××";
-  const out=x=>/^https?:/.test(x.output||"")?`<a href="${esc(x.output)}" target="_blank" rel="noopener">×¤×ª××× â</a>`:`<span class="path" data-copy="${esc(x.output||"")}">××¢×ª×§×ª × ×ª××</span>`;
+  const spoken=act.filter(x=>(x.trigger||"").trim()&&!/^אוטומטי/.test(x.trigger)).sort((a,b)=>a.dept-b.dept);
+  const auto=act.filter(x=>x.expected_every_hours||/^אוטומטי/.test(x.trigger||"")).sort((a,b)=>(a.expected_every_hours||9e9)-(b.expected_every_hours||9e9));
+  const every=h=>!h?"":h<=30?"כל יום":h<=200?"כל שבוע":h<=800?"כל חודש":"פעם ברבעון ומעלה";
+  const out=x=>/^https?:/.test(x.output||"")?`<a href="${esc(x.output)}" target="_blank" rel="noopener">פתיחה ↗</a>`:`<span class="path" data-copy="${esc(x.output||"")}">העתקת נתיב</span>`;
   frame("say",`
-  <h2>×× ×× × ××××¨ ××× ×§××¨× <small>× ×× × ××× ×××××ª ××××× Â· ${spoken.length} ××©×¤××× Â· ${auto.length} ×¨×¦×× ×××</small></h2>
-  <div class="search"><input id="sf" placeholder="×××¤×© ××©×¤× ×× ×××..." autocomplete="off"></div>
-  <div class="list" id="sl">${spoken.map(x=>`<div class="item say" data-s="${esc((x.trigger+" "+x.name).toLowerCase())}"><div class="t"><p><b>"${esc(x.trigger)}"</b></p><span class="muted">${esc(deptName(x.dept))} Â· ${esc(x.name)}</span></div>${out(x)}</div>`).join("")}</div>
-  <h2>×¨×¥ ×××, ××× ×©×ª××× ××××</h2>
-  <div class="list">${auto.map(x=>`<div class="item"><span class="dot ${x.last_status==="fail"?"f":x.last_run_at?"":"n"}"></span><div class="t"><p><b>${esc(x.name)}</b></p><span class="muted">${esc(every(x.expected_every_hours)||x.trigger||"")} Â· ${esc(deptName(x.dept))} Â· ${ago(x.last_run_at)}</span></div>${out(x)}</div>`).join("")}</div>`);
+  <h2>מה אני אומר ומה קורה <small>נבנה לבד מטבלת הכלים · ${spoken.length} משפטים · ${auto.length} רצים לבד</small></h2>
+  <div class="search"><input id="sf" placeholder="לחפש משפט או כלי..." autocomplete="off"></div>
+  <div class="list" id="sl">${spoken.map(x=>`<div class="item say" data-s="${esc((x.trigger+" "+x.name).toLowerCase())}"><div class="t"><p><b>"${esc(x.trigger)}"</b></p><span class="muted">${esc(deptName(x.dept))} · ${esc(x.name)}</span></div>${out(x)}</div>`).join("")}</div>
+  <h2>רץ לבד, בלי שתגיד כלום</h2>
+  <div class="list">${auto.map(x=>`<div class="item"><span class="dot ${x.last_status==="fail"?"f":x.last_run_at?"":"n"}"></span><div class="t"><p><b>${esc(x.name)}</b></p><span class="muted">${esc(every(x.expected_every_hours)||x.trigger||"")} · ${esc(deptName(x.dept))} · ${ago(x.last_run_at)}</span></div>${out(x)}</div>`).join("")}</div>`);
   wire();
   $("#sf").oninput=e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll("#sl .say").forEach(el=>el.style.display=!q||el.dataset.s.includes(q)?"":"none")};
 }
@@ -423,43 +423,43 @@ function wire(){
   document.querySelectorAll("[data-w] [data-a]").forEach(b=>b.onclick=async()=>{
     const id=+b.closest("[data-w]").dataset.w, a=b.dataset.a, w=S.waiting.find(x=>x.id===id);
     const patch=a==="snooze"?{snoozed_until:addDays(today(),1),snooze_count:(w.snooze_count||0)+1}:{status:a==="done"?"done":"dropped",closed_at:new Date().toISOString()};
-    const {error}=await sb.from("waiting").update(patch).eq("id",id); if(error)return toast("×©××××: "+error.message);
+    const {error}=await sb.from("waiting").update(patch).eq("id",id); if(error)return toast("שגיאה: "+error.message);
     let moved=false;
     if(a==="done"&&w.on_done_kpi){const r=await sb.rpc("add_kpi",{p_kpi:w.on_done_kpi,p_delta:1,p_note:w.title});
       if(!r.error){const k=S.kpis.find(x=>x.id===w.on_done_kpi);if(k)k.current=r.data;moved=true}}
     if(a==="snooze") Object.assign(w,patch); else S.waiting=S.waiting.filter(x=>x.id!==id);
-    toast(moved?`××¤× â ${kpiName(w.on_done_kpi)} +1`:a==="done"?"××¤× â":a==="snooze"?"×¢××¨ ××××¨":"×××¡×¨");
+    toast(moved?`יפה ✔ ${kpiName(w.on_done_kpi)} +1`:a==="done"?"יפה ✔":a==="snooze"?"עבר למחר":"הוסר");
     const el=b.closest("[data-w]");if(el)el.classList.add("gone");setTimeout(()=>{route();if(moved)celebrate(w.on_done_kpi)},a==="done"?380:0);
   });
   document.querySelectorAll(".plus").forEach(b=>b.onclick=async()=>{
-    if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="××××? +1";setTimeout(()=>{b.classList.remove("sure");b.textContent="+1"},3000);return}
+    if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="בטוח? +1";setTimeout(()=>{b.classList.remove("sure");b.textContent="+1"},3000);return}
     const k=b.dataset.k;const {data,error}=await sb.rpc("add_kpi",{p_kpi:k,p_delta:1,p_note:null});
-    if(error)return toast("×©××××: "+error.message);S.kpis.find(x=>x.id===k).current=data;toast("×¢×××× â");route();celebrate(k);
+    if(error)return toast("שגיאה: "+error.message);S.kpis.find(x=>x.id===k).current=data;toast("עודכן ✔");route();celebrate(k);
   });
-  document.querySelectorAll("[data-copy]").forEach(e=>e.onclick=()=>{navigator.clipboard?.writeText(e.dataset.copy);toast("×× ×ª×× ×××¢×ª×§")});
+  document.querySelectorAll("[data-copy]").forEach(e=>e.onclick=()=>{navigator.clipboard?.writeText(e.dataset.copy);toast("הנתיב הועתק")});
   const na=$("#na"), nt=$("#nt");
   if(nt){let touched=false;$("#nd").onchange=()=>touched=true;
-    nt.oninput=()=>{const g=guess(nt.value);if(!touched)$("#nd").value=g.dept;$("#ng").innerHTML=nt.value.trim()?`<span class="chip">${esc(deptName(touched?+$("#nd").value:g.dept))}</span>${g.due?`<span class="chip">×¢× ${fmtDate(g.due)}</span>`:""}${g.kpi?`<span class="chip k">××××: ${kpiName(g.kpi)}</span>`:""}`:"";};
+    nt.oninput=()=>{const g=guess(nt.value);if(!touched)$("#nd").value=g.dept;$("#ng").innerHTML=nt.value.trim()?`<span class="chip">${esc(deptName(touched?+$("#nd").value:g.dept))}</span>${g.due?`<span class="chip">עד ${fmtDate(g.due)}</span>`:""}${g.kpi?`<span class="chip k">מזיז: ${kpiName(g.kpi)}</span>`:""}`:"";};
     nt.onkeydown=e=>{if(e.key==="Enter")na.click()};}
   if(na) na.onclick=async()=>{const title=$("#nt").value.trim();if(!title)return;const g=guess(title);
     const {data,error}=await sb.from("waiting").insert({title,dept:+$("#nd").value,due:g.due,kpi:g.kpi,source:"lior"}).select().single();
-    if(error)return toast("×©××××: "+error.message);S.waiting.push(data);toast("× ××¡×£"+(g.due?" ×-"+fmtDate(g.due):""));route()};
+    if(error)return toast("שגיאה: "+error.message);S.waiting.push(data);toast("נוסף"+(g.due?" ל-"+fmtDate(g.due):""));route()};
 }
-// free text -> department, date, number ("×××ª×§×©×¨ ××©××¨× ×××¨" -> ××××¨××ª, ×××¨)
+// free text -> department, date, number ("להתקשר לשירה מחר" -> מכירות, מחר)
 function guess(s){
   const t=today(), r={dept:7,due:null,kpi:null};
-  const days=["×¨××©××","×©× ×","×©×××©×","×¨×××¢×","××××©×","×©××©×","×©××ª"];
-  if(/×××¨×ª×××/.test(s)) r.due=addDays(t,2); else if(/×××¨/.test(s)) r.due=addDays(t,1); else if(/××××|×¢××©××/.test(s)) r.due=t;
-  else if(/×©×××¢ ×××/.test(s)) r.due=addDays(t,7);
-  let m=s.match(/××¢×× (\d+) ××××/); if(m) r.due=addDays(t,+m[1]);
-  m=s.match(/(?:×××× |×)(×¨××©××|×©× ×|×©×××©×|×¨×××¢×|××××©×|×©××©×|×©××ª)/); if(m){const now=new Date(t+"T12:00:00").getDay(),want=days.indexOf(m[1]);r.due=addDays(t,((want-now+7)%7)||7)}
+  const days=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+  if(/מחרתיים/.test(s)) r.due=addDays(t,2); else if(/מחר/.test(s)) r.due=addDays(t,1); else if(/היום|עכשיו/.test(s)) r.due=t;
+  else if(/שבוע הבא/.test(s)) r.due=addDays(t,7);
+  let m=s.match(/בעוד (\d+) ימים/); if(m) r.due=addDays(t,+m[1]);
+  m=s.match(/(?:ביום |ב)(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)/); if(m){const now=new Date(t+"T12:00:00").getDay(),want=days.indexOf(m[1]);r.due=addDays(t,((want-now+7)%7)||7)}
   m=s.match(/\b(\d{1,2})[./](\d{1,2})\b/); if(m){const y=+t.slice(0,4),mo=+m[2],d=+m[1];let iso=`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;if(iso<t)iso=`${y+1}${iso.slice(4)}`;r.due=iso}
-  const D=[[2,/×××ª×§×©×¨|×©×××|×××|×××××§|×××¨×ª|××¦×¢×ª ××××¨|××¨××|××¨×××|HR|×¨××|×××××¨ ×|×¤×××××¤|×××××¡××¤/],[5,/××ª××× |××¤××© ×¢×|×ª××¨××|×××××|××¤××© ×××©×/],[1,/×¤××¡×|×§×¨××¡×|×¨×××¡|×¡×××¨×|×××ª××|××× ×¡×××¨×|×¤×××¡×××§|×ª×××|××¦××|×¡×¨×××/],[3,/××¦××ª|××¨×¦××|×¡×× ×|×¡×××××¡|×§×××¦×ª/],[4,/××©××× ××ª|×ª×©×××|×××¦××|×§×××|××¡×£|××¢"×|×¨××× ××©×××|×× ×§/],[6,/×××|××××××¦××|××¢×¨××ª|×¡×§××|×××|×§××|××ª×¨/]];
+  const D=[[2,/להתקשר|שיחה|ליד|הייטק|חברת|הצעת מחיר|מרכז|ארגון|HR|רכז|לחזור ל|פולואפ|וואטסאפ/],[5,/מתאמנ|מפגש עם|תדריך|הדמיה|מפגש המשך/],[1,/פוסט|קרוסל|רילס|סטורי|כיתוב|אינסטגרם|פייסבוק|תוכן|לצלם|סרטון/],[3,/מצגת|הרצאה|סדנה|סילבוס|קבוצת/],[4,/חשבונית|תשלום|הוצאה|קבלה|כסף|מע"מ|רואה חשבון|בנק/],[6,/כלי|אוטומציה|מערכת|סקיל|באג|קוד|אתר/]];
   for(const [d,re] of D) if(re.test(s)){r.dept=d;break}
-  if(/×××××§|×××¨×ª|HR/.test(s)) r.kpi="hitech"; else if(/××¨××|××ª× "×¡|×¨×××ª/.test(s)) r.kpi="center_dates";
+  if(/הייטק|חברת|HR/.test(s)) r.kpi="hitech"; else if(/מרכז|מתנ"ס|רכזת/.test(s)) r.kpi="center_dates";
   return r;
 }
-boot().catch(e=>{app.innerHTML=`<div class="center"><div class="login"><h1>×©××××</h1><p class="muted">${esc(e.message||e)}</p></div></div>`});
+boot().catch(e=>{app.innerHTML=`<div class="center"><div class="login"><h1>שגיאה</h1><p class="muted">${esc(e.message||e)}</p></div></div>`});
 </script>
 </body>
 </html>
