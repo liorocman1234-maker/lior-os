@@ -210,7 +210,7 @@ async function load(){
     q("k",sb.from("kpis").select("*").order("sort")),
     q("w",sb.from("waiting").select("*").eq("status","open").order("id")),
     q("t",sb.from("tools").select("*").order("dept").order("name")),
-    q("r",sb.from("runs").select("*").order("created_at",{ascending:false}).limit(150)),
+    q("r",sb.from("runs").select("*").order("created_at",{ascending:false}).limit(400)),
     q("m",sb.from("metrics").select("*").order("sort"))]);
   const wk=new Date(Date.now()-7*864e5).toISOString();
   const cnt=async f=>{try{const r=await f();return r.error?null:r.count}catch(e){return null}};
@@ -254,7 +254,7 @@ function frame(active,body){
   <div class="wrap"><nav class="tabs"><a href="#home" class="${active==="home"?"on":""}">בית</a><a href="#sunday" class="${active==="sunday"?"on":""}">ראשון ☀</a>
   ${S.depts.map(d=>`<a href="#d/${d.id}" class="${active==d.id?"on":""}">${icon(d.id)}${d.name}</a>`).join("")}<a href="#engine" class="${active==="engine"?"on":""}" style="opacity:.75">⚙ חדר מכונות</a></nav>
   ${body}
-  <div class="foot"><span>מערכת ההפעלה · גרסה 2.4</span><button id="out">יציאה</button></div></div>`;
+  <div class="foot"><span>מערכת ההפעלה · גרסה 2.5</span><button id="out">יציאה</button></div></div>`;
   $("#out").onclick=async()=>{await sb.auth.signOut();location.reload()};
   const on=document.querySelector("nav.tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"center"});
 }
@@ -265,7 +265,7 @@ function kpiCards(ids){
     <div class="w">${st.done?"הושג ✔":st.ok?`במסלול · השבוע: ${st.need}`:`מאחור · השבוע צריך ${st.need}`}</div>
     <div class="bar"><i style="width:${st.pct}%"></i></div>${(()=>{const e=(S.kev||[]).find(x=>x.kpi===k.id);return e?`<div class="src" title="${esc(e.note||"")}">מקור: ${esc((e.note||e.source||"").slice(0,48))} · ${fmtDate(e.created_at.slice(0,10))}</div>`:`<div class="src">מקור: עוד אין</div>`})()}</div>`}).join("")}</div>`;
 }
-const meta=w=>`<div class="meta">${w.due?`<span class="${w.due<=today()?"d":""}">${w.due<today()?"באיחור · ":w.due===today()?"היום · ":"עד "}${fmtDate(w.due)}</span>`:""}${w.kpi?`<span class="k">מזיז ${kpiName(w.kpi)}</span>`:""}<span>${esc(deptName(w.dept))}</span>${w.link&&/^https?:/.test(w.link)?`<a class="chip" href="${esc(w.link)}" target="_blank" rel="noopener">פתיחה ↗</a>`:""}</div>`;
+const meta=w=>`<div class="meta">${w.due?`<span class="${w.due<=today()?"d":""}">${w.due<today()?"באיחור · ":w.due===today()?"היום · ":"עד "}${fmtDate(w.due)}</span>`:""}${w.kpi?`<span class="k">מזיז ${kpiName(w.kpi)}</span>`:""}<span>${esc(deptName(w.dept))}</span>${w.link&&/^https?:/.test(w.link)?`<a class="chip" href="${esc(w.link)}" target="_blank" rel="noopener">פתיחה ↗</a>`:w.link&&/^[A-Za-z]:[\/]/.test(w.link)?`<span class="chip path" data-copy="${esc(w.link)}" title="${esc(w.link)}">העתקת נתיב לקובץ</span>`:""}</div>`;
 const acts=w=>`<button class="ok" data-a="done">${w.on_done_kpi?"התקיימה ✓":"בוצע ✓"}</button><button data-a="snooze">מחר</button><button data-a="drop" aria-label="לא רלוונטי" title="לא רלוונטי">✕</button>`;
 function waitingItems(list){
   if(!list.length) return `<p class="muted">אין כלום שמחכה כאן ✔</p>`;
@@ -369,6 +369,8 @@ function sunday(){
   <h2>הסקירה של ראשון <small>15 דקות · ${new Date().toLocaleDateString("he-IL")}</small></h2>
   <h2>1. איפה המספרים</h2>
   <div class="tools-wrap"><table><thead><tr><th>מספר</th><th>איפה אני</th><th>מצב</th><th>השבוע</th></tr></thead><tbody>${kRows}</tbody></table></div>
+  ${(()=>{const man=S.tools.filter(x=>x.status==="active"&&/ידני/.test(x.runs||"")&&x.id!=="os-setup");const wk=Date.now()-7*864e5;const used=new Set(S.runs.filter(r=>new Date(r.created_at)>wk).map(r=>r.tool_id));const u=man.filter(x=>used.has(x.id)),n=man.filter(x=>!used.has(x.id));
+   return `<div class="card" style="margin-top:10px"><div class="crow"><span><b>השבוע השתמשת ב-${u.length} מתוך ${man.length} הכלים</b></span><i>מה שלא בשימוש ולא מזיז מספר יוצא בבדיקות 9.12 · 16.12 · 1.1</i></div>${n.length?`<div class="chips">${n.map(x=>`<span class="chip">${esc(x.name)}</span>`).join("")}</div>`:""}</div>`})()}
   <h2>2. מה תקוע <small>נדחה פעמיים, או באיחור של 3 ימים ומעלה. לכל אחד: בוצע, מחר או ✕</small></h2>${waitingItems(stuck)}
   ${old.length?`<h2>לסגור או להשאיר? <small>${old.length} דברים שלא נגעת בהם שבועיים</small></h2><div class="list">${old.map(w=>`<div class="item" data-o="${w.id}"><div class="t"><p>${esc(w.title)}</p><span class="muted">${esc(deptName(w.dept))}</span></div><div class="acts"><button data-k="keep">להשאיר</button><button data-k="close">לסגור</button></div></div>`).join("")}</div>`:""}
   <h2>3. שעת טלפונים למרכזים <small>מי צריך לחזור אליו השבוע (${calls.length}). לקבוע לזה שעה אחת ביומן</small></h2>${calls.length?`<div class="card">${calls.map(w=>`<div class="crow"><span>${esc(w.title)}</span><i>${fmtDate(w.due)}</i></div>`).join("")}${calls[0].link?`<a class="btn" style="margin-top:10px;display:inline-block" href="${esc(calls[0].link)}" target="_blank" rel="noopener">חדר הארגונים ↗</a>`:""}</div>`:`<p class="muted">אין חזרות השבוע ✔</p>`}
