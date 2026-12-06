@@ -251,10 +251,10 @@ const kpiName=id=>({center_dates:"תאריכים במרכזים",hitech:"היי�
 function frame(active,body){
   app.innerHTML=`<header><div class="wrap"><a href="#home" aria-label="מסך הבית"><img src="assets/logo-light.png" alt="ליאור רוכמן" width="53" height="38"></a>
   <div class="days"><b>${daysLeft()}</b><span>ימים ל-1.1</span></div></div></header>
-  <div class="wrap"><nav class="tabs"><a href="#home" class="${active==="home"?"on":""}">בית</a><a href="#sunday" class="${active==="sunday"?"on":""}">ראשון ☀</a><a href="#say" class="${active==="say"?"on":""}">מה אומרים</a>
-  ${S.depts.map(d=>`<a href="#d/${d.id}" class="${active==d.id?"on":""}">${icon(d.id)}${d.name}</a>`).join("")}</nav>
+  <div class="wrap"><nav class="tabs"><a href="#home" class="${active==="home"?"on":""}">בית</a><a href="#sunday" class="${active==="sunday"?"on":""}">ראשון ☀</a>
+  ${S.depts.map(d=>`<a href="#d/${d.id}" class="${active==d.id?"on":""}">${icon(d.id)}${d.name}</a>`).join("")}<a href="#engine" class="${active==="engine"?"on":""}" style="opacity:.75">⚙ חדר מכונות</a></nav>
   ${body}
-  <div class="foot"><span>מערכת ההפעלה · גרסה 2.0</span><button id="out">יציאה</button></div></div>`;
+  <div class="foot"><span>מערכת ההפעלה · גרסה 2.4</span><button id="out">יציאה</button></div></div>`;
   $("#out").onclick=async()=>{await sb.auth.signOut();location.reload()};
   const on=document.querySelector("nav.tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"center"});
 }
@@ -285,9 +285,23 @@ function home(){
   const t=today();
   const ranked=S.waiting.filter(w=>!stale14(w)).map(w=>({w,s:rank(w)})).filter(x=>x.s>=0).sort((a,b)=>(b.s-a.s)||((a.w.due||"9")>(b.w.due||"9")?1:-1)).map(x=>x.w);
   const top=ranked.slice(0,5);  // max 5 things on the home screen (master, round 6)
+  const dec=S.waiting.filter(w=>w.source==="sunday-decision");
+  frame("home",`
+  <h2>4 המספרים <small>עד 1.1.2027 · אחרי שיחה לוחצים "התקיימה" והמספר עולה</small></h2>${kpiCards()}
+  <h2>היום <small>${top.length?`${top.length} דברים, הראשון הכי מזיז מספר`:""}</small></h2>
+  ${top.length?`<div class="today"><div class="hero" data-w="${top[0].id}"><div class="lbl">★ הכי חשוב עכשיו</div><p class="tt">${esc(top[0].title)}</p>${meta(top[0])}<div class="acts">${acts(top[0])}</div></div>${waitingItems(top.slice(1))}</div>`
+   :`<div class="empty"><div class="big" aria-hidden="true">✓</div><b>הכל נקי להיום</b><p class="muted">אין שום דבר שמחכה לך. זמן טוב לשיחה אחת שמזיזה מספר.</p></div>`}
+  ${dec.length?`<div class="decs"><span>ההחלטות של השבוע:</span>${dec.map(w=>`<b>${esc(w.title.replace("החלטה לשבוע: ",""))}</b>`).join("")}</div>`:""}
+  <div class="add"><input id="nt" aria-label="להוסיף משימה" placeholder="להוסיף: &quot;להתקשר לשירה מחר&quot;" autocomplete="off"><select id="nd" aria-label="מדור">${S.depts.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select><button id="na">הוספה</button></div><div class="guess" id="ng"></div>
+  <div class="search"><input id="q" aria-label="פתח לי" placeholder="פתח לי… (קובץ, אתר או חדר)" autocomplete="off"><div class="sres" id="sres"></div></div>`);
+  wire();searchWire();
+}
+// ⚙ machine room: everything technical (Claude's view). Lior doesn't need it.
+function engine(){
+  const t=today();
   let last=null; try{last=localStorage.getItem("os_seen")}catch(e){}
-  const since=last?new Date(last):new Date(Date.now()-864e5);
-  const feed=S.runs.filter(r=>new Date(r.created_at)>since).slice(0,8);
+  const since=new Date(Date.now()-864e5);
+  const feed=S.runs.filter(r=>new Date(r.created_at)>since).slice(0,12);
   const stale=S.tools.filter(x=>x.status==="active"&&x.expected_every_hours&&x.last_run_at&&(Date.now()-new Date(x.last_run_at))/36e5>x.expected_every_hours*1.25);
   const failed=S.tools.filter(x=>x.last_status==="fail"&&x.kind!=="gate");  // a gate that rejected a draft did its job, not a failure
   const never=S.tools.filter(x=>x.status==="active"&&x.expected_every_hours&&!x.last_run_at&&x.created_at&&(Date.now()-new Date(x.created_at))/36e5>x.expected_every_hours*1.25);
@@ -295,89 +309,29 @@ function home(){
   const mir=S.tools.find(x=>x.id==="mirror-doc"), ilHour=Number(new Date().toLocaleString("en-US",{timeZone:"Asia/Jerusalem",hour:"numeric",hour12:false}));
   if(mir&&ilHour>=8&&(!mir.last_run_at||new Date(mir.last_run_at).toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"})!==t)) alerts.push("מסמך המראה לא נכתב הבוקר: הבוט של 08:02 קרא גרסה ישנה");
   const oq=M("os_queue"); if(oq&&Number(oq.value)>0) alerts.push(`${oq.value} שורות os_log תקועות בתור במחשב (יישלחו בריצה הבאה)`);
-  const dec=S.waiting.filter(w=>w.source==="sunday-decision");
-  frame("home",`
-  ${alerts.length?`<div class="red" role="alert" style="margin-top:14px">${alerts.join("<br>")}</div>`:""}
-  <h2>4 המספרים <small>עד 1.1.2027</small></h2>${kpiCards()}
-  <h2>היום <small>${top.length?`${top.length} דברים, לפי מה שמזיז מספר`:""}</small></h2>
-  ${top.length?`<div class="today"><div class="hero" data-w="${top[0].id}"><div class="lbl">★ הכי חשוב עכשיו</div><p class="tt">${esc(top[0].title)}</p>${meta(top[0])}<div class="acts">${acts(top[0])}</div></div>${waitingItems(top.slice(1))}</div>`
-   :`<div class="empty"><div class="big" aria-hidden="true">✓</div><b>הכל נקי להיום</b><p class="muted">אין שום דבר שמחכה לך. זמן טוב לשיחה אחת שמזיזה מספר.</p></div>`}
-  ${dec.length?`<div class="decs"><span>ההחלטות של השבוע:</span>${dec.map(w=>`<b>${esc(w.title.replace("החלטה לשבוע: ",""))}</b>`).join("")}</div>`:""}
-  <div class="add"><input id="nt" aria-label="להוסיף משימה" placeholder="להוסיף: &quot;להתקשר לשירה מחר&quot;" autocomplete="off"><select id="nd" aria-label="מדור">${S.depts.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select><button id="na">הוספה</button></div><div class="guess" id="ng"></div>
-  <div class="search"><input id="q" aria-label="פתח לי" placeholder="פתח לי… (כלי, קובץ או חדר)" autocomplete="off"><div class="sres" id="sres"></div></div>
-  <details class="more"><summary>עוד: משפך, מה רץ לבד, המדורים</summary>
-  ${funnelStrip()}
-  <h2>מה המערכת עשתה לבד <small>${last?"מאז הכניסה הקודמת":"ב-24 השעות האחרונות"}</small></h2>
-  <div class="list feed">${feed.length?feed.slice(0,5).map(r=>`<div class="item"><span class="dot ${r.status==="fail"?"f":""}"></span><div class="t"><p>${esc(S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)}: ${esc(r.summary||"")}</p><span class="muted">${ago(r.created_at)}</span></div></div>`).join(""):`<p class="muted">עוד לא נכנסו ריצות.</p>`}</div>
-  <h2>המדורים</h2><div class="depts">${S.depts.map(d=>{const n=S.waiting.filter(w=>w.dept===d.id).length;
-    return `<a class="dept" href="#d/${d.id}">${icon(d.id)}<b>${d.name}</b><span>${n} מחכים לך</span></a>`}).join("")}</div></details>`);
-  try{setTimeout(()=>localStorage.setItem("os_seen",new Date().toISOString()),3000)}catch(e){}
-  wire();searchWire();
-}
-const DEPT_KPI={2:["calls_held","closes"],3:["center_dates","hitech"]};
-function dept(id){
-  const d=S.depts.find(x=>x.id===id); if(!d) return home();
-  const tools=S.tools.filter(x=>x.dept===id&&x.status==="active");
-  const waiting=S.waiting.filter(w=>w.dept===id).sort((a,b)=>rank(b)-rank(a));
-  const runs=S.runs.filter(r=>r.dept===id).slice(0,20);
-  const week=S.runs.filter(r=>r.dept===id&&(Date.now()-new Date(r.created_at))<7*864e5).length;
-  const live=tools.filter(x=>x.last_run_at).length;
-  const places=S.tools.filter(x=>x.dept===id&&x.status==="place");  // 9.12 cleanup: places are opened, not run; not counted as tools
-  const rooms=tools.concat(places).filter(x=>(x.rooms||x.status==="place")&&/^https?:/.test(x.output||""));
-  const pfiles=places.filter(x=>!/^https?:/.test(x.output||""));
-  frame(id,`
-  <h2>${esc(d.name)}</h2>
-  ${DEPT_KPI[id]?kpiCards(DEPT_KPI[id]):""}
-  ${(()=>{const dm=S.metrics.filter(m=>m.dept===id&&!m.id.startsWith("src_"));return dm.length?`<div class="nums" style="margin-top:10px">${dm.slice(0,6).map(m=>`<div><b>${Number(m.value).toLocaleString("he-IL")}</b><span>${esc(m.label)}</span></div>`).join("")}</div>`:""})()}
-  ${(()=>{if(id!==1)return "";const ch=S.metrics.filter(m=>m.id.startsWith("src_")).sort((a,b)=>b.value-a.value);const tot=ch.reduce((a,m)=>a+Number(m.value),0);if(!ch.length)return "";return `<h2>מאיפה הגיעו הלידים <small>7 ימים, לפי מקור הקישור לשאלון</small></h2><div class="card">${tot?ch.filter(m=>m.value>0).map(m=>`<div class="chrow"><span>${esc(m.label.replace("לידים 7 ימים: ",""))}</span><i style="width:${Math.round(m.value/tot*100)}%"></i><b>${m.value}</b></div>`).join(""):`<p class="muted">אין עדיין לידים עם מקור בשבוע האחרון</p>`}</div>`})()}
-  <div class="nums" style="margin-top:10px"><div><b>${waiting.length}</b><span>מחכים לך</span></div><div><b>${week}</b><span>ריצות השבוע</span></div><div><b>${live}/${tools.length}</b><span>כלים מחוברים</span></div></div>
-  ${rooms.length?`<h2>החדרים</h2><div class="rooms">${rooms.map(r=>`<a href="${esc(r.output)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a>`).join("")}</div>`:""}
-  ${pfiles.length?`<h2>מסמכים ומקומות <small>נפתחים, לא רצים</small></h2><div class="rooms">${pfiles.map(r=>`<span class="path" data-copy="${esc(r.output||"")}">${esc(r.name)}</span>`).join("")}</div>`:""}
-  <h2>מה מחכה לך במדור</h2>${waitingItems(waiting)}
-  <h2>הכלים <small>מה אומרים · רץ לבד? · ריצה אחרונה · איפה התוצאה</small></h2>
-  <div class="tools-wrap"><table><thead><tr><th></th><th>כלי</th><th>מה אומרים</th><th class="hm">רץ</th><th>ריצה אחרונה</th><th>איפה התוצאה</th></tr></thead><tbody>
-  ${tools.map(x=>`<tr><td><span class="dot ${x.last_status==="fail"?"f":x.last_run_at?"":"n"}"></span></td><td><b>${esc(x.name)}</b></td><td>${esc(x.trigger||"")}</td><td class="hm">${esc(x.runs||"")}</td>
-  <td>${ago(x.last_run_at)}${x.last_summary?`<div class="muted">${esc(x.last_summary)}</div>`:""}</td>
-  <td>${/^https?:/.test(x.output||"")?`<a href="${esc(x.output)}" target="_blank" rel="noopener">פתיחה ↗</a>`:x.output&&/[\\/]/.test(x.output)?`<span class="path" title="${esc(x.output)}" data-copy="${esc(x.output)}">העתקת נתיב</span>`:esc(x.output||"")}</td></tr>`).join("")}
-  </tbody></table></div>
-  <h2>היסטוריה</h2><div class="list feed">${runs.length?runs.map(r=>`<div class="item"><span class="dot ${r.status==="fail"?"f":""}"></span><div class="t"><p>${esc(S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)}: ${esc(r.summary||"")}</p><span class="muted">${new Date(r.created_at).toLocaleString("he-IL",{dateStyle:"short",timeStyle:"short"})}</span></div></div>`).join(""):`<p class="muted">עוד אין ריצות במדור.</p>`}</div>`);
-  wire();
-}
-function sunday(){
-  const t=today(), wk=new Date(Date.now()-7*864e5);
-  const stuck=S.waiting.filter(w=>(w.snooze_count||0)>=2||(w.due&&w.due<addDays(t,-3)));
-  const calls=S.waiting.filter(w=>w.source==="org-room"&&w.due&&w.due<=addDays(t,6)).sort((a,b)=>a.due>b.due?1:-1);
-  const runs=S.runs.filter(r=>new Date(r.created_at)>wk), fails=runs.filter(r=>r.status==="fail"&&S.tools.find(x=>x.id===r.tool_id)?.kind!=="gate");
+  const wk=new Date(Date.now()-7*864e5), runs=S.runs.filter(r=>new Date(r.created_at)>wk), fails=runs.filter(r=>r.status==="fail"&&S.tools.find(x=>x.id===r.tool_id)?.kind!=="gate");
   const health=S.runs.find(r=>r.tool_id==="os-health");
-  const old=S.waiting.filter(stale14);
   const idle=S.tools.filter(x=>x.status==="active"&&(!x.review_after||x.review_after<=t)&&(x.last_run_at?(Date.now()-new Date(x.last_run_at))>30*864e5:(x.created_at&&(Date.now()-new Date(x.created_at))>30*864e5)));
-  const kRows=S.kpis.map(k=>{const st=kpiState(k);return `<tr><td><b>${esc(k.label)}</b></td><td>${k.current} מתוך ${k.target}</td><td><span class="st" style="--st:${st.ok?"var(--green)":"var(--red)"}">${st.done?"הושג":st.ok?"במסלול":"מאחור"}</span></td><td>השבוע צריך: <b>${st.need}</b></td></tr>`}).join("");
-  frame("sunday",`
-  <h2>הסקירה של ראשון <small>15 דקות · ${new Date().toLocaleDateString("he-IL")}</small></h2>
-  <div class="tools-wrap"><table><thead><tr><th>מספר</th><th>איפה אני</th><th>מצב</th><th>השבוע</th></tr></thead><tbody>${kRows}</tbody></table></div>
+  const act=S.tools.filter(x=>x.status==="active");
+  const out=x=>/^https?:/.test(x.output||"")?`<a href="${esc(x.output)}" target="_blank" rel="noopener">פתיחה ↗</a>`:x.output&&/[\/]/.test(x.output)?`<span class="path" title="${esc(x.output)}" data-copy="${esc(x.output)}">העתקת נתיב</span>`:esc(x.output||"");
+  frame("engine",`
+  <h2>⚙ חדר מכונות <small>התצוגה הטכנית של Claude. ליאור לא צריך להיכנס לכאן · <a href="#say">כל המשפטים</a></small></h2>
+  ${alerts.length?`<div class="red" role="alert">${alerts.join("<br>")}</div>`:`<p class="muted">אין תקלות פתוחות ✔</p>`}
   ${funnelStrip()}
-  <h2>1. מה תקוע <small>נדחה פעמיים ומעלה, או באיחור של 3 ימים ומעלה</small></h2>${waitingItems(stuck)}
-  <h2>2. שעת טלפונים למרכזים <small>כל מי שצריך לחזור אליו השבוע (${calls.length}). מסמנים בחדר הארגונים</small></h2>${calls.length?`<div class="card">${calls.map(w=>`<div class="crow"><span>${esc(w.title)}</span><i>${fmtDate(w.due)}</i></div>`).join("")}${calls[0].link?`<a class="btn" style="margin-top:10px;display:inline-block" href="${esc(calls[0].link)}" target="_blank" rel="noopener">חדר הארגונים ↗</a>`:""}</div>`:`<p class="muted">אין חזרות השבוע ✔</p>`}
-  <h2>3. איך רצו הכלים השבוע</h2>
-  <div class="nums"><div><b>${runs.length}</b><span>ריצות ב-7 ימים</span></div><div><b>${fails.length}</b><span>נכשלו</span></div><div><b>${S.waiting.length}</b><span>פתוחים אצלך</span></div></div>
-  ${fails.length?`<div class="red" style="margin-top:10px">${fails.slice(0,6).map(r=>esc((S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)+": "+(r.summary||""))).join("<br>")}</div>`:""}
-  <p class="muted" style="margin-top:8px">${health?esc(health.summary)+" · "+ago(health.created_at):"בדיקת הבריאות רצה בראשון בבוקר"}</p>
-  <h2>מדדי שימוש <small>האם המערכת עובדת בשבילך</small></h2>
-  <div class="card" style="margin-bottom:10px"><div class="crow"><span>נוקו ל"אולי פעם" השבוע</span><b>${(S.some||[]).filter(x=>x.closed_at&&(Date.now()-new Date(x.closed_at))<7*864e5).length}, נשארו ${S.waiting.length} פתוחות</b></div>
-  <div class="crow"><span>ימים השבוע שבהם סימנת משהו</span><b>${S.markDays??0} מתוך 7</b></div>
-  ${(()=>{const f=[...new Set(S.runs.filter(r=>(r.summary||"").includes("רץ בלי דיווח")&&(Date.now()-new Date(r.created_at))<7*864e5).map(r=>S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id))];return `<div class="crow"><span>כלים ששכחו לדווח השבוע</span><b>${f.length?esc(f.join(", ")):"אף אחד ✓"}</b></div>`})()}</div>
-  <div class="nums"><div><b>${S.use?.closed??"?"}</b><span>סגרת השבוע</span></div><div><b>${S.use?.added??"?"}</b><span>נוספו השבוע</span></div><div><b>${S.use?((S.use.closed>=S.use.added?"+":"")+(S.use.closed-S.use.added)):"?"}</b><span>מאזן</span></div></div>
-  ${old.length?`<h2>לסגור או להשאיר? <small>${old.length} משימות שלא נגעת בהן 14 יום</small></h2><div class="list">${old.map(w=>`<div class="item" data-o="${w.id}"><div class="t"><p>${esc(w.title)}</p><span class="muted">${esc(deptName(w.dept))} · נגעת לאחרונה ${ago(w.touched_at)}</span></div><div class="acts"><button data-k="keep">להשאיר</button><button data-k="close">לסגור</button></div></div>`).join("")}</div>`:""}
-  ${idle.length?`<h2>כלים שלא רצו 30 יום <small>${idle.length}. כלי חדש נכנס רק אם כלי יוצא או מתאחד, או שהוא מזיז מספר</small></h2><div class="list">${idle.map(x=>`<div class="item" data-tl="${esc(x.id)}"><div class="t"><p><b>${esc(x.name)}</b></p><span class="muted">${esc(deptName(x.dept))} · ${ago(x.last_run_at)}</span></div><div class="acts"><button data-k="keep">להשאיר</button><button data-k="merge">לאחד</button><button data-k="arch">לארכב</button></div></div>`).join("")}</div>`:`<p class="muted" style="margin-top:8px">אין כלים שעמדו 30 יום ✔</p>`}
+  <h2>שבוע של ריצות</h2>
+  <div class="nums"><div><b>${runs.length}</b><span>ריצות ב-7 ימים</span></div><div><b>${fails.length}</b><span>נכשלו (בלי שערים)</span></div><div><b>${S.markDays??0}/7</b><span>ימים שליאור סימן משהו</span></div></div>
+  <div class="nums" style="margin-top:10px"><div><b>${S.use?.closed??"?"}</b><span>נסגרו השבוע</span></div><div><b>${S.use?.added??"?"}</b><span>נוספו השבוע</span></div><div><b>${S.waiting.length}</b><span>פתוחות</span></div></div>
+  ${fails.length?`<div class="red" style="margin-top:10px">${fails.slice(0,8).map(r=>esc((S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)+": "+(r.summary||""))).join("<br>")}</div>`:""}
+  <p class="muted" style="margin-top:8px">${health?esc(health.summary)+" · "+ago(health.created_at):""}</p>
+  <h2>מה רץ ב-24 שעות</h2>
+  <div class="list feed">${feed.length?feed.map(r=>`<div class="item"><span class="dot ${r.status==="fail"?"f":""}"></span><div class="t"><p>${esc(S.tools.find(x=>x.id===r.tool_id)?.name||r.tool_id)}: ${esc(r.summary||"")}</p><span class="muted">${ago(r.created_at)}</span></div></div>`).join(""):`<p class="muted">אין ריצות.</p>`}</div>
+  ${idle.length?`<h2>כלים שלא רצו 30 יום <small>${idle.length}</small></h2><div class="list">${idle.map(x=>`<div class="item" data-tl="${esc(x.id)}"><div class="t"><p><b>${esc(x.name)}</b></p><span class="muted">${esc(deptName(x.dept))} · ${ago(x.last_run_at)}</span></div><div class="acts"><button data-k="keep">להשאיר</button><button data-k="merge">לאחד</button><button data-k="arch">לארכב</button></div></div>`).join("")}</div>`:""}
   ${(S.some||[]).length?`<details class="more"><summary>אולי פעם (${S.some.length})</summary><div class="list">${S.some.map(w=>`<div class="item" data-sd="${w.id}"><div class="t"><p>${esc(w.title)}</p><span class="muted">${esc(deptName(w.dept))}</span></div><div class="acts"><button data-k="back">להחזיר</button></div></div>`).join("")}</div></details>`:""}
-  <h2>4. שלוש החלטות לשבוע <small>מה הכי מזיז את 4 המספרים. יופיעו בראש מסך הבית עד שבת</small></h2>
-  ${(()=>{const cur=S.waiting.filter(w=>w.source==="sunday-decision");return cur.length?waitingItems(cur):`<div class="dec">${[1,2,3].map(i=>`<input id="dc${i}" placeholder="החלטה ${i}${i===1?": למשל 'שעת טלפונים למרכזים ביום שלישי'":""}">`).join("")}<button class="btn" id="dsave">שמירת ההחלטות</button></div>`})()}
-  <h2>5. סיום</h2><button class="btn" id="sdone">סיימתי את הסקירה</button>`);
-  wire();
-  document.querySelectorAll("[data-o] [data-k]").forEach(b=>b.onclick=async()=>{const id=+b.closest("[data-o]").dataset.o;
-    const patch=b.dataset.k==="keep"?{touched_at:new Date().toISOString()}:{status:"dropped",closed_at:new Date().toISOString()};
-    const {error}=await sb.from("waiting").update(patch).eq("id",id);if(error)return toast("שגיאה: "+error.message);
-    if(b.dataset.k==="keep")Object.assign(S.waiting.find(x=>x.id===id),patch);else S.waiting=S.waiting.filter(x=>x.id!==id);toast(b.dataset.k==="keep"?"נשאר ✔":"נסגר");route();});
+  ${S.depts.map(d=>{const ts=act.filter(x=>x.dept===d.id);return ts.length?`<h2>${icon(d.id)} ${esc(d.name)} <small>${ts.length} כלים</small></h2><div class="tools-wrap"><table><thead><tr><th></th><th>כלי</th><th>מה אומרים</th><th class="hm">רץ</th><th>ריצה אחרונה</th><th>תוצאה</th></tr></thead><tbody>
+  ${ts.map(x=>`<tr><td><span class="dot ${x.last_status==="fail"?"f":x.last_run_at?"":"n"}"></span></td><td><b>${esc(x.name)}</b></td><td>${esc(x.trigger||"")}</td><td class="hm">${esc(x.runs||"")}</td><td>${ago(x.last_run_at)}${x.last_summary?`<div class="muted">${esc(x.last_summary)}</div>`:""}</td><td>${out(x)}</td></tr>`).join("")}</tbody></table></div>`:""}).join("")}`);
+  wire();wireTech(t);
+}
+function wireTech(t){
   document.querySelectorAll("[data-tl] [data-k]").forEach(b=>b.onclick=async()=>{const id=b.closest("[data-tl]").dataset.tl,k=b.dataset.k,x=S.tools.find(y=>y.id===id);
     const patch=k==="arch"?{status:"archived"}:{review_after:addDays(t,30)};
     const {error}=await sb.from("tools").update(patch).eq("id",id);if(error)return toast("שגיאה: "+error.message);Object.assign(x,patch);
@@ -386,6 +340,46 @@ function sunday(){
   document.querySelectorAll("[data-sd] [data-k=back]").forEach(b=>b.onclick=async()=>{const id=+b.closest("[data-sd]").dataset.sd;
     const {data,error}=await sb.from("waiting").update({status:"open",closed_at:null,touched_at:new Date().toISOString()}).eq("id",id).select().single();if(error)return toast("שגיאה: "+error.message);
     S.some=S.some.filter(x=>x.id!==id);S.waiting.push(data);toast("חזר לרשימה ✔");route();});
+}
+const DEPT_KPI={2:["calls_held","closes"],3:["center_dates","hitech"]};
+function dept(id){
+  const d=S.depts.find(x=>x.id===id); if(!d) return home();
+  const tools=S.tools.filter(x=>x.dept===id&&(x.status==="active"||x.status==="place"));
+  const waiting=S.waiting.filter(w=>w.dept===id).sort((a,b)=>rank(b)-rank(a));
+  const rooms=tools.filter(x=>(x.rooms||x.status==="place")&&/^https?:/.test(x.output||""));
+  const pfiles=tools.filter(x=>x.status==="place"&&!/^https?:/.test(x.output||""));
+  const TECH=["os_queue","tools_dead","impl_done"];
+  frame(id,`
+  <h2>${esc(d.name)}</h2>
+  ${DEPT_KPI[id]?kpiCards(DEPT_KPI[id]):""}
+  ${(()=>{const dm=S.metrics.filter(m=>m.dept===id&&!m.id.startsWith("src_")&&!TECH.includes(m.id));return dm.length?`<div class="nums" style="margin-top:10px">${dm.slice(0,6).map(m=>`<div><b>${Number(m.value).toLocaleString("he-IL")}</b><span>${esc(m.label)}</span></div>`).join("")}</div>`:""})()}
+  ${(()=>{if(id!==1)return "";const ch=S.metrics.filter(m=>m.id.startsWith("src_")).sort((a,b)=>b.value-a.value);const tot=ch.reduce((a,m)=>a+Number(m.value),0);if(!ch.length)return "";return `<h2>מאיפה הגיעו הלידים <small>7 ימים</small></h2><div class="card">${tot?ch.filter(m=>m.value>0).map(m=>`<div class="chrow"><span>${esc(m.label.replace("לידים 7 ימים: ",""))}</span><i style="width:${Math.round(m.value/tot*100)}%"></i><b>${m.value}</b></div>`).join(""):`<p class="muted">אין עדיין לידים עם מקור בשבוע האחרון</p>`}</div>`})()}
+  <h2>מה מחכה לך <small>${waiting.length?waiting.length+" דברים":""}</small></h2>${waitingItems(waiting)}
+  ${rooms.length?`<h2>לפתוח</h2><div class="rooms">${rooms.map(r=>`<a href="${esc(r.output)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a>`).join("")}</div>`:""}
+  ${pfiles.length?`<h2>קבצים <small>לחיצה מעתיקה את הנתיב</small></h2><div class="rooms">${pfiles.map(r=>`<span class="path" data-copy="${esc(r.output||"")}">${esc(r.name)}</span>`).join("")}</div>`:""}`);
+  wire();
+}
+function sunday(){
+  const t=today();
+  const stuck=S.waiting.filter(w=>(w.snooze_count||0)>=2||(w.due&&w.due<addDays(t,-3)));
+  const calls=S.waiting.filter(w=>w.source==="org-room"&&w.due&&w.due<=addDays(t,6)).sort((a,b)=>a.due>b.due?1:-1);
+  const old=S.waiting.filter(stale14);
+  const kRows=S.kpis.map(k=>{const st=kpiState(k);return `<tr><td><b>${esc(k.label)}</b></td><td>${k.current} מתוך ${k.target}</td><td><span class="st" style="--st:${st.ok?"var(--green)":"var(--red)"}">${st.done?"הושג":st.ok?"במסלול":"מאחור"}</span></td><td>השבוע צריך: <b>${st.need}</b></td></tr>`}).join("");
+  frame("sunday",`
+  <h2>הסקירה של ראשון <small>15 דקות · ${new Date().toLocaleDateString("he-IL")}</small></h2>
+  <h2>1. איפה המספרים</h2>
+  <div class="tools-wrap"><table><thead><tr><th>מספר</th><th>איפה אני</th><th>מצב</th><th>השבוע</th></tr></thead><tbody>${kRows}</tbody></table></div>
+  <h2>2. מה תקוע <small>נדחה פעמיים, או באיחור של 3 ימים ומעלה. לכל אחד: בוצע, מחר או ✕</small></h2>${waitingItems(stuck)}
+  ${old.length?`<h2>לסגור או להשאיר? <small>${old.length} דברים שלא נגעת בהם שבועיים</small></h2><div class="list">${old.map(w=>`<div class="item" data-o="${w.id}"><div class="t"><p>${esc(w.title)}</p><span class="muted">${esc(deptName(w.dept))}</span></div><div class="acts"><button data-k="keep">להשאיר</button><button data-k="close">לסגור</button></div></div>`).join("")}</div>`:""}
+  <h2>3. שעת טלפונים למרכזים <small>מי צריך לחזור אליו השבוע (${calls.length}). לקבוע לזה שעה אחת ביומן</small></h2>${calls.length?`<div class="card">${calls.map(w=>`<div class="crow"><span>${esc(w.title)}</span><i>${fmtDate(w.due)}</i></div>`).join("")}${calls[0].link?`<a class="btn" style="margin-top:10px;display:inline-block" href="${esc(calls[0].link)}" target="_blank" rel="noopener">חדר הארגונים ↗</a>`:""}</div>`:`<p class="muted">אין חזרות השבוע ✔</p>`}
+  <h2>4. שלוש החלטות לשבוע <small>מה הכי מזיז את המספרים. יופיעו בראש מסך הבית עד שבת</small></h2>
+  ${(()=>{const cur=S.waiting.filter(w=>w.source==="sunday-decision");return cur.length?waitingItems(cur):`<div class="dec">${[1,2,3].map(i=>`<input id="dc${i}" placeholder="החלטה ${i}${i===1?": למשל 'שעת טלפונים למרכזים ביום שלישי'":""}">`).join("")}<button class="btn" id="dsave">שמירת ההחלטות</button></div>`})()}
+  <h2>5. סיום</h2><button class="btn" id="sdone">סיימתי את הסקירה</button>`);
+  wire();
+  document.querySelectorAll("[data-o] [data-k]").forEach(b=>b.onclick=async()=>{const id=+b.closest("[data-o]").dataset.o;
+    const patch=b.dataset.k==="keep"?{touched_at:new Date().toISOString()}:{status:"dropped",closed_at:new Date().toISOString()};
+    const {error}=await sb.from("waiting").update(patch).eq("id",id);if(error)return toast("שגיאה: "+error.message);
+    if(b.dataset.k==="keep")Object.assign(S.waiting.find(x=>x.id===id),patch);else S.waiting=S.waiting.filter(x=>x.id!==id);toast(b.dataset.k==="keep"?"נשאר ✔":"נסגר");route();});
   const ds=$("#dsave"); if(ds) ds.onclick=async()=>{const sat=addDays(t,(6-new Date(t+"T12:00:00").getDay()+7)%7);
     const rows=[1,2,3].map(i=>$("#dc"+i).value.trim()).filter(Boolean).map(x=>{const g=guess(x);return {title:"החלטה לשבוע: "+x,dept:g.dept,kpi:g.kpi,due:sat,source:"sunday-decision"}});
     if(!rows.length)return toast("לכתוב לפחות החלטה אחת");
@@ -401,7 +395,7 @@ function say(){
   const auto=act.filter(x=>x.expected_every_hours||/^אוטומטי/.test(x.trigger||"")).sort((a,b)=>(a.expected_every_hours||9e9)-(b.expected_every_hours||9e9));
   const every=h=>!h?"":h<=30?"כל יום":h<=200?"כל שבוע":h<=800?"כל חודש":"פעם ברבעון ומעלה";
   const out=x=>/^https?:/.test(x.output||"")?`<a href="${esc(x.output)}" target="_blank" rel="noopener">פתיחה ↗</a>`:`<span class="path" data-copy="${esc(x.output||"")}">העתקת נתיב</span>`;
-  frame("say",`
+  frame("engine",`
   <h2>מה אני אומר ומה קורה <small>נבנה לבד מטבלת הכלים · ${spoken.length} משפטים · ${auto.length} רצים לבד</small></h2>
   <div class="search"><input id="sf" placeholder="לחפש משפט או כלי..." autocomplete="off"></div>
   <div class="list" id="sl">${spoken.map(x=>`<div class="item say" data-s="${esc((x.trigger+" "+x.name).toLowerCase())}"><div class="t"><p><b>"${esc(x.trigger)}"</b></p><span class="muted">${esc(deptName(x.dept))} · ${esc(x.name)}</span></div>${out(x)}</div>`).join("")}</div>
@@ -410,7 +404,7 @@ function say(){
   wire();
   $("#sf").oninput=e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll("#sl .say").forEach(el=>el.style.display=!q||el.dataset.s.includes(q)?"":"none")};
 }
-function route(){const h=location.hash||"#home";const m=h.match(/^#d\/(\d)/);h==="#sunday"?sunday():h==="#say"?say():m?dept(+m[1]):home();window.scrollTo(0,0)}
+function route(){const h=location.hash||"#home";const m=h.match(/^#d\/(\d)/);h==="#sunday"?sunday():h==="#engine"?engine():h==="#say"?say():m?dept(+m[1]):home();window.scrollTo(0,0)}
 
 // ---------- actions ----------
 function celebrate(kid){
