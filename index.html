@@ -220,7 +220,8 @@ async function load(){
   let some=[],marks=[];try{const r1=await sb.from("waiting").select("id,title,dept,closed_at").eq("status","someday").order("closed_at",{ascending:false}).limit(60);some=r1.data||[];
     const r2=await sb.from("waiting").select("closed_at").in("status",["done","dropped"]).gte("closed_at",wk);marks=r2.data||[]}catch(e){}
   const markDays=new Set(marks.map(m=>new Date(m.closed_at).toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"}))).size;
-  S={depts,kpis,waiting,tools,runs,metrics,kev:kev||[],use:closed==null||added==null?null:{closed,added},some,markDays};
+  let clients=[];try{const rc=await sb.from("clients").select("*").order("sort");clients=rc.data||[]}catch(e){}
+  S={depts,kpis,waiting,tools,runs,metrics,kev:kev||[],use:closed==null||added==null?null:{closed,added},some,markDays,clients};
 }
 function kpiState(k){
   const total=END-START, el=Math.min(1,Math.max(0,(new Date()-START)/total));
@@ -343,6 +344,21 @@ function wireTech(t){
     const {data,error}=await sb.from("waiting").update({status:"open",closed_at:null,touched_at:new Date().toISOString()}).eq("id",id).select().single();if(error)return toast("שגיאה: "+error.message);
     S.some=S.some.filter(x=>x.id!==id);S.waiting.push(data);toast("חזר לרשימה ✔");route();});
 }
+// dept 5: active trainees (1:1 + coach-course mentees), filled from WhatsApp/tachkir by Claude
+function clientsView(){
+  const C=S.clients||[];if(!C.length)return "";
+  const t=today();
+  const old=d=>d&&(new Date(t)-new Date(d))/864e5>10;
+  const card=c=>`<div class="item"><div class="t"><p><b>${esc(c.name)}</b>${c.next_session?` · <span class="st" style="--st:${/לא נקבע|\?/.test(c.next_session)?"var(--red)":"var(--green)"}">${esc(c.next_session)}</span>`:""}</p>
+    ${c.stage?`<span class="muted">${esc(c.stage)}</span>`:""}
+    ${c.next_step?`<p style="margin-top:6px">← ${esc(c.next_step)}</p>`:""}
+    <span class="muted">${c.last_session?"מפגש אחרון "+fmtDate(c.last_session)+" · ":""}${c.last_contact?`<span style="${old(c.last_contact)?"color:var(--red)":""}">קשר אחרון ${fmtDate(c.last_contact)}</span>`:""}${c.money?" · "+esc(c.money):""}</span></div></div>`;
+  const one=C.filter(c=>c.active&&c.kind==="one_on_one"),crs=C.filter(c=>c.active&&c.kind==="course"),off=C.filter(c=>!c.active);
+  const upd=C.reduce((m,c)=>c.updated_at>m?c.updated_at:m,"");
+  return `<h2>מתאמנים פעילים <small>${one.length} · עודכן ${upd?fmtDate(upd.slice(0,10)):""}</small></h2><div class="list">${one.map(card).join("")}</div>
+  <h2>קורס המאמנים המנטליים, הכשרה 18 <small>${crs.length} תלמידים</small></h2><div class="list">${crs.map(card).join("")}</div>
+  ${off.length?`<details class="more"><summary>בהפסקה (${off.length})</summary><div class="list">${off.map(card).join("")}</div></details>`:""}`;
+}
 const DEPT_KPI={2:["calls_held","closes"],3:["center_dates","hitech"]};
 function dept(id){
   const d=S.depts.find(x=>x.id===id); if(!d) return home();
@@ -356,6 +372,7 @@ function dept(id){
   ${DEPT_KPI[id]?kpiCards(DEPT_KPI[id]):""}
   ${(()=>{const dm=S.metrics.filter(m=>m.dept===id&&!m.id.startsWith("src_")&&!TECH.includes(m.id));return dm.length?`<div class="nums" style="margin-top:10px">${dm.slice(0,6).map(m=>`<div><b>${Number(m.value).toLocaleString("he-IL")}</b><span>${esc(m.label)}</span></div>`).join("")}</div>`:""})()}
   ${(()=>{if(id!==1)return "";const ch=S.metrics.filter(m=>m.id.startsWith("src_")).sort((a,b)=>b.value-a.value);const tot=ch.reduce((a,m)=>a+Number(m.value),0);if(!ch.length)return "";return `<h2>מאיפה הגיעו הלידים <small>7 ימים</small></h2><div class="card">${tot?ch.filter(m=>m.value>0).map(m=>`<div class="chrow"><span>${esc(m.label.replace("לידים 7 ימים: ",""))}</span><i style="width:${Math.round(m.value/tot*100)}%"></i><b>${m.value}</b></div>`).join(""):`<p class="muted">אין עדיין לידים עם מקור בשבוע האחרון</p>`}</div>`})()}
+  ${id===5?clientsView():""}
   <h2>מה מחכה לך <small>${waiting.length?waiting.length+" דברים":""}</small></h2>${waitingItems(waiting)}
   ${rooms.length?`<h2>לפתוח</h2><div class="rooms">${rooms.map(r=>`<a href="${esc(r.output)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a>`).join("")}</div>`:""}
   ${pfiles.length?`<h2>קבצים <small>לחיצה מעתיקה את הנתיב</small></h2><div class="rooms">${pfiles.map(r=>`<span class="path" data-copy="${esc(r.output||"")}">${esc(r.name)}</span>`).join("")}</div>`:""}`);
