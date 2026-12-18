@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="he" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
@@ -127,6 +127,7 @@ details.more summary{list-style:none;cursor:pointer;min-height:48px;display:flex
 details.grp{margin-top:10px;padding-top:2px}details.grp .list{margin:6px 0 10px}details.grp summary .ic{width:20px;height:20px}
 .cnt{display:inline-block;min-width:26px;padding:1px 8px;border-radius:999px;background:var(--line);font-size:14px;text-align:center}
 .hint{margin-top:6px;font-size:14px;color:var(--green)}
+.item.prop{border-inline-start:4px solid var(--gold,#c9a227)}.why{margin-top:4px;font-size:14px;color:var(--muted)}.card.score{margin:8px 0 12px}
 .item .t{min-width:0}.item .t:has(.edt){flex:1 1 100%}
 .edt{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);resize:vertical}
 .edrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;align-items:center}.edrow label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
@@ -228,7 +229,10 @@ async function load(){
     const r2=await sb.from("waiting").select("closed_at").in("status",["done","dropped"]).gte("closed_at",wk);marks=r2.data||[]}catch(e){}
   const markDays=new Set(marks.map(m=>new Date(m.closed_at).toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"}))).size;
   let clients=[];try{const rc=await sb.from("clients").select("*").order("sort");clients=rc.data||[]}catch(e){}
-  S={depts,kpis,waiting,tools,runs,metrics,kev:kev||[],use:closed==null||added==null?null:{closed,added},some,markDays,clients};
+  // 18.12: last week's picks -> execution score; proposer rows live only in the weekly review until he accepts them
+  let prevPick=[];try{const rp=await sb.from("waiting").select("status").eq("picked_week",addDays(weekStart(),-7));prevPick=rp.data||[]}catch(e){}
+  const props=waiting.filter(w=>w.source==="proposer");
+  S={depts,kpis,waiting:waiting.filter(w=>w.source!=="proposer"),props,prevPick,tools,runs,metrics,kev:kev||[],use:closed==null||added==null?null:{closed,added},some,markDays,clients};
 }
 function kpiState(k){
   const total=END-START, el=Math.min(1,Math.max(0,(new Date()-START)/total));
@@ -403,8 +407,12 @@ function sunday(){
   S.openG=S.openG||new Set();
   const grp=(key,title,inner)=>`<details class="more grp" data-g="${key}"${S.openG.has(key)?" open":""}><summary>${title}</summary>${inner}</details>`;
   const kRows=S.kpis.map(k=>{const st=kpiState(k);return `<tr><td><b>${esc(k.label)}</b></td><td>${k.current} מתוך ${k.target}</td><td><span class="st" style="--st:${st.ok?"var(--green)":"var(--red)"}">${st.done?"הושג":st.ok?"במסלול":"מאחור"}</span></td><td>השבוע צריך: <b>${st.need}</b></td></tr>`}).join("");
-  const hint=w=>w.done_hint?`<div class="hint">🔎 נראה שבוצע: ${esc(w.done_hint)}</div>`:"";
+  const hint=w=>(w.why?`<div class="why">למה: ${esc(w.why)}</div>`:"")+(w.done_hint?`<div class="hint">🔎 נראה שבוצע: ${esc(w.done_hint)}</div>`:"");
   const ed=`<button data-e="1" aria-label="לערוך" title="לערוך">✎</button>`;
+  // 18.12: execution score (12 Week Year) -> pick cap; proposer suggestions with accept / not now / not relevant
+  const pp=S.prevPick||[], ppDone=pp.filter(x=>x.status==="done").length, score=pp.length?Math.round(ppDone/pp.length*100):null, cap=score!=null&&score<85?7:10;
+  const props=(S.props||[]).slice().sort((a,b)=>(b.kpi?1:0)-(a.kpi?1:0));
+  const propRow=w=>`<div class="item prop" data-q="${w.id}"><div class="t"><p>${esc(w.title)}</p>${w.why?`<div class="why">למה: ${esc(w.why)}</div>`:""}${meta(w)}</div><div class="acts"><button class="ok" data-r="ok">לשבוע ✓</button><button data-r="later">לא עכשיו</button><button data-r="no" aria-label="לא רלוונטי" title="לא רלוונטי">✕</button></div></div>`;
   const staleRow=w=>`<div class="item" data-p="${w.id}"><div class="t"><p>${esc(w.title)}</p>${meta(w)}${hint(w)}</div><div class="acts"><button class="ok" data-k="done">ביצעתי</button><button data-k="keep">עדיין פתוח</button>${ed}<button data-k="drop" aria-label="לסגור" title="לסגור">✕</button></div></div>`;
   const pickRow=(w,on)=>`<div class="item${on?" picked":""}" data-p="${w.id}"><div class="t"><p>${esc(w.title)}</p>${meta(w)}${hint(w)}</div><div class="acts">${ed}${on?`<button data-k="unpick">בחרתי ✓ (לבטל)</button><button data-k="done">ביצעתי כבר</button>`:`<button class="ok" data-k="pick">לשבוע ✓</button><button data-k="done">ביצעתי כבר</button><button data-k="later">לא השבוע</button><button data-k="drop" aria-label="לסגור" title="לסגור">✕</button>`}</div></div>`;
   frame("sunday",`
@@ -413,8 +421,10 @@ function sunday(){
   <div class="tools-wrap"><table><thead><tr><th>מספר</th><th>איפה אני</th><th>מצב</th><th>השבוע</th></tr></thead><tbody>${kRows}</tbody></table></div>
   ${(()=>{const man=S.tools.filter(x=>x.status==="active"&&/ידני/.test(x.runs||"")&&x.id!=="os-setup");const wk=Date.now()-7*864e5;const used=new Set(S.runs.filter(r=>new Date(r.created_at)>wk).map(r=>r.tool_id));const u=man.filter(x=>used.has(x.id)),n=man.filter(x=>!used.has(x.id));
    return `<div class="card" style="margin-top:10px"><div class="crow"><span><b>השבוע השתמשת ב-${u.length} מתוך ${man.length} הכלים</b></span><i>מה שלא בשימוש ולא מזיז מספר יוצא בבדיקות 9.12 · 16.12 · 1.1</i></div>${n.length?`<div class="chips">${n.map(x=>`<span class="chip">${esc(x.name)}</span>`).join("")}</div>`:""}</div>`})()}
-  <h2>2. מה נכנס לשבוע <small>רק מה שתבחר יעבור לתחקור. מומלץ עד 10 · "לא השבוע" חוזר בשבוע הבא</small></h2>
-  <div class="decs"><span>נבחרו: ${picked.length}</span>${picked.length>10?`<b style="color:var(--red)">יותר מ-10, שווה לוותר על כמה</b>`:""}<b>מחכים להחלטה: ${live.length}</b>${stale.length?`<b>עדיין רלוונטי?: ${stale.length}</b>`:""}${later.length?`<b>נדחו לשבוע הבא: ${later.length}</b>`:""}</div>
+  <h2>2. מה נכנס לשבוע <small>רק מה שתבחר יעבור לתחקור. מומלץ עד ${cap} · "לא השבוע" חוזר בשבוע הבא</small></h2>
+  ${score!=null?`<div class="card score"><b>ציון ביצוע של השבוע שעבר: ${score}%</b> <span class="muted">(${ppDone} מתוך ${pp.length} שבחרת)</span><div class="muted">${score>=85?"מעולה. אפשר לבחור עד 10 השבוע":"מתחת ל-85%: השבוע בוחרים עד 7, כדי שמה שנבחר באמת יקרה"}</div></div>`:""}
+  ${props.length?`<h2 style="font-size:18px">המערכת מציעה <small>מתוך המספרים והנתונים · "לא רלוונטי" לא יחזור</small></h2><div class="list">${props.map(propRow).join("")}</div>`:""}
+  <div class="decs"><span>נבחרו: ${picked.length}</span>${picked.length>cap?`<b style="color:var(--red)">יותר מ-${cap}, שווה לוותר על כמה</b>`:""}<b>מחכים להחלטה: ${live.length}</b>${stale.length?`<b>עדיין רלוונטי?: ${stale.length}</b>`:""}${later.length?`<b>נדחו לשבוע הבא: ${later.length}</b>`:""}</div>
   ${picked.length?`<h2 style="font-size:18px">בחרת לשבוע</h2><div class="list">${picked.map(w=>pickRow(w,true)).join("")}</div>`:""}
   ${moves.length?`<h2 style="font-size:18px">מזיזים מספר <small>קודם אלה</small></h2><div class="list">${moves.map(w=>pickRow(w,false)).join("")}</div>`:""}
   ${groups.length?`<h2 style="font-size:18px">לפי תחומים <small>בכל תחום: הכי דחוף וחשוב למעלה</small></h2>${groups.map(g=>grp("d"+g.id,`${g.id?icon(g.id):""}${esc(g.name)} <span class="cnt">${g.items.length}</span>`,`<div class="list">${g.items.map(w=>pickRow(w,false)).join("")}</div>`)).join("")}`:""}
@@ -434,6 +444,12 @@ function sunday(){
     if(k==="done"&&w&&w.on_done_kpi){const r=await sb.rpc("add_kpi",{p_kpi:w.on_done_kpi,p_delta:1,p_note:w.title});if(!r.error){const kk=S.kpis.find(x=>x.id===w.on_done_kpi);if(kk)kk.current=r.data}}
     if(k==="drop"||k==="done")S.waiting=S.waiting.filter(x=>x.id!==id);else Object.assign(w,patch);
     toast(k==="pick"?"נכנס לשבוע ✓":k==="unpick"?"בוטל":k==="later"?"לשבוע הבא":k==="keep"?"נשאר פתוח, חזר לרשימה":k==="done"?"כל הכבוד, סומן כבוצע ✓":"נסגר");route();});
+  document.querySelectorAll("[data-q] [data-r]").forEach(b=>b.onclick=async()=>{const id=+b.closest("[data-q]").dataset.q,r=b.dataset.r,w=(S.props||[]).find(x=>x.id===id);if(!w)return;
+    const now=new Date().toISOString();
+    const patch=r==="ok"?{source:"proposer-ok",picked_week:ws,touched_at:now}:r==="later"?{source:"proposer-later",snoozed_until:addDays(ws,7),touched_at:now}:{status:"dropped",closed_at:now};
+    const {error}=await sb.from("waiting").update(patch).eq("id",id);if(error)return toast("שגיאה: "+error.message);
+    S.props=S.props.filter(x=>x.id!==id);if(r!=="no")S.waiting.push(Object.assign(w,patch));
+    toast(r==="ok"?"נכנס לשבוע ✓":r==="later"?"יחזור בשבוע הבא":"לא יוצע שוב");route();});
   // 18.12: edit a task in place (text, date, department)
   document.querySelectorAll("[data-p] [data-e]").forEach(b=>b.onclick=()=>{const it=b.closest("[data-p]"),id=+it.dataset.p,w=S.waiting.find(x=>x.id===id);if(!w)return;
     const tbox=it.querySelector(".t"),acts=it.querySelector(".acts");acts.style.display="none";
