@@ -446,7 +446,7 @@ function sunday(){
     toast(k==="pick"?"נכנס לשבוע ✓":k==="unpick"?"בוטל":k==="later"?"לשבוע הבא":k==="keep"?"נשאר פתוח, חזר לרשימה":k==="done"?"כל הכבוד, סומן כבוצע ✓":"נסגר");route();});
   document.querySelectorAll("[data-q] [data-r]").forEach(b=>b.onclick=async()=>{const id=+b.closest("[data-q]").dataset.q,r=b.dataset.r,w=(S.props||[]).find(x=>x.id===id);if(!w)return;
     const now=new Date().toISOString();
-    const patch=r==="ok"?{source:"proposer-ok",picked_week:ws,touched_at:now}:r==="later"?{source:"proposer-later",snoozed_until:addDays(ws,7),touched_at:now}:{status:"dropped",closed_at:now};
+    const patch=r==="ok"?{source:"proposer-ok",picked_week:ws,touched_at:now,snoozed_until:null}:r==="later"?{source:"proposer-later",snoozed_until:addDays(ws,7),touched_at:now}:{status:"dropped",closed_at:now};
     const {error}=await sb.from("waiting").update(patch).eq("id",id);if(error)return toast("שגיאה: "+error.message);
     S.props=S.props.filter(x=>x.id!==id);if(r!=="no")S.waiting.push(Object.assign(w,patch));
     toast(r==="ok"?"נכנס לשבוע ✓":r==="later"?"יחזור בשבוע הבא":"לא יוצע שוב");route();});
