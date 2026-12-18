@@ -124,6 +124,9 @@ th{color:var(--muted);font-weight:600;font-size:14px}
 .sres{display:flex;flex-direction:column;gap:6px;margin-top:8px}.sres .item{padding:12px}
 details.more{margin-top:26px;border-top:1px solid var(--line);padding-top:6px}
 details.more summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:18px;color:var(--text)}
+details.grp{margin-top:10px;padding-top:2px}details.grp .list{margin:6px 0 10px}details.grp summary .ic{width:20px;height:20px}
+.cnt{display:inline-block;min-width:26px;padding:1px 8px;border-radius:999px;background:var(--line);font-size:14px;text-align:center}
+.hint{margin-top:6px;font-size:14px;color:var(--green)}
 details.more summary::-webkit-details-marker{display:none}details.more summary:after{content:"▾";color:var(--muted);margin-inline-start:auto}details.more[open] summary:after{content:"▴"}
 .foot{margin-top:28px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px}
 .foot button{background:none;color:var(--muted);text-decoration:underline;padding:0 8px}
@@ -387,9 +390,18 @@ function sunday(){
   const later=pool.filter(w=>w.snoozed_until&&w.snoozed_until>t&&w.picked_week!==ws);
   const cand=pool.filter(w=>!later.includes(w)).map(w=>({w,s:rank({...w,snoozed_until:null})})).sort((a,b)=>b.s-a.s).map(x=>x.w);
   const picked=cand.filter(w=>w.picked_week===ws), rest=cand.filter(w=>w.picked_week!==ws);
-  const moves=rest.filter(w=>w.kpi||w.on_done_kpi), other=rest.filter(w=>!(w.kpi||w.on_done_kpi));
+  // 18.12: overdue 7+ days and untouched for 7 days (or untouched 14 days) -> "עדיין רלוונטי?" box at the bottom
+  const wk7=Date.now()-7*864e5, fresh=w=>w.touched_at&&new Date(w.touched_at)>wk7;
+  const isStale=w=>!fresh(w)&&((w.due&&w.due<addDays(t,-7))||stale14(w));
+  const stale=rest.filter(isStale), live=rest.filter(w=>!isStale(w));
+  const moves=live.filter(w=>w.kpi||w.on_done_kpi), other=live.filter(w=>!(w.kpi||w.on_done_kpi));
+  const groups=[...S.depts.map(d=>({id:d.id,name:d.name})),{id:null,name:"בלי מחלקה"}].map(g=>({...g,items:other.filter(w=>(w.dept??null)===g.id)})).filter(g=>g.items.length);
+  S.openG=S.openG||new Set();
+  const grp=(key,title,inner)=>`<details class="more grp" data-g="${key}"${S.openG.has(key)?" open":""}><summary>${title}</summary>${inner}</details>`;
   const kRows=S.kpis.map(k=>{const st=kpiState(k);return `<tr><td><b>${esc(k.label)}</b></td><td>${k.current} מתוך ${k.target}</td><td><span class="st" style="--st:${st.ok?"var(--green)":"var(--red)"}">${st.done?"הושג":st.ok?"במסלול":"מאחור"}</span></td><td>השבוע צריך: <b>${st.need}</b></td></tr>`}).join("");
-  const pickRow=(w,on)=>`<div class="item${on?" picked":""}" data-p="${w.id}"><div class="t"><p>${esc(w.title)}</p>${meta(w)}</div><div class="acts">${on?`<button data-k="unpick">בחרתי ✓ (לבטל)</button><button data-k="done">ביצעתי כבר</button>`:`<button class="ok" data-k="pick">לשבוע ✓</button><button data-k="done">ביצעתי כבר</button><button data-k="later">לא השבוע</button><button data-k="drop" aria-label="לסגור" title="לסגור">✕</button>`}</div></div>`;
+  const hint=w=>w.done_hint?`<div class="hint">🔎 נראה שבוצע: ${esc(w.done_hint)}</div>`:"";
+  const staleRow=w=>`<div class="item" data-p="${w.id}"><div class="t"><p>${esc(w.title)}</p>${meta(w)}${hint(w)}</div><div class="acts"><button class="ok" data-k="done">ביצעתי</button><button data-k="keep">עדיין פתוח</button><button data-k="drop" aria-label="לסגור" title="לסגור">✕</button></div></div>`;
+  const pickRow=(w,on)=>`<div class="item${on?" picked":""}" data-p="${w.id}"><div class="t"><p>${esc(w.title)}</p>${meta(w)}${hint(w)}</div><div class="acts">${on?`<button data-k="unpick">בחרתי ✓ (לבטל)</button><button data-k="done">ביצעתי כבר</button>`:`<button class="ok" data-k="pick">לשבוע ✓</button><button data-k="done">ביצעתי כבר</button><button data-k="later">לא השבוע</button><button data-k="drop" aria-label="לסגור" title="לסגור">✕</button>`}</div></div>`;
   frame("sunday",`
   <h2>הסקירה השבועית <small>השלב הראשון של התחקור · 10 דקות · שבוע ${fmtDate(ws)}</small></h2>
   <h2>1. איפה המספרים</h2>
@@ -397,10 +409,11 @@ function sunday(){
   ${(()=>{const man=S.tools.filter(x=>x.status==="active"&&/ידני/.test(x.runs||"")&&x.id!=="os-setup");const wk=Date.now()-7*864e5;const used=new Set(S.runs.filter(r=>new Date(r.created_at)>wk).map(r=>r.tool_id));const u=man.filter(x=>used.has(x.id)),n=man.filter(x=>!used.has(x.id));
    return `<div class="card" style="margin-top:10px"><div class="crow"><span><b>השבוע השתמשת ב-${u.length} מתוך ${man.length} הכלים</b></span><i>מה שלא בשימוש ולא מזיז מספר יוצא בבדיקות 9.12 · 16.12 · 1.1</i></div>${n.length?`<div class="chips">${n.map(x=>`<span class="chip">${esc(x.name)}</span>`).join("")}</div>`:""}</div>`})()}
   <h2>2. מה נכנס לשבוע <small>רק מה שתבחר יעבור לתחקור. מומלץ עד 10 · "לא השבוע" חוזר בשבוע הבא</small></h2>
-  <div class="decs"><span>נבחרו: ${picked.length}</span>${picked.length>10?`<b style="color:var(--red)">יותר מ-10, שווה לוותר על כמה</b>`:""}<b>מחכים להחלטה: ${rest.length}</b>${later.length?`<b>נדחו לשבוע הבא: ${later.length}</b>`:""}</div>
+  <div class="decs"><span>נבחרו: ${picked.length}</span>${picked.length>10?`<b style="color:var(--red)">יותר מ-10, שווה לוותר על כמה</b>`:""}<b>מחכים להחלטה: ${live.length}</b>${stale.length?`<b>עדיין רלוונטי?: ${stale.length}</b>`:""}${later.length?`<b>נדחו לשבוע הבא: ${later.length}</b>`:""}</div>
   ${picked.length?`<h2 style="font-size:18px">בחרת לשבוע</h2><div class="list">${picked.map(w=>pickRow(w,true)).join("")}</div>`:""}
   ${moves.length?`<h2 style="font-size:18px">מזיזים מספר <small>קודם אלה</small></h2><div class="list">${moves.map(w=>pickRow(w,false)).join("")}</div>`:""}
-  ${other.length?`<h2 style="font-size:18px">השאר</h2><div class="list">${other.map(w=>pickRow(w,false)).join("")}</div>`:""}
+  ${groups.length?`<h2 style="font-size:18px">לפי תחומים <small>בכל תחום: הכי דחוף וחשוב למעלה</small></h2>${groups.map(g=>grp("d"+g.id,`${g.id?icon(g.id):""}${esc(g.name)} <span class="cnt">${g.items.length}</span>`,`<div class="list">${g.items.map(w=>pickRow(w,false)).join("")}</div>`)).join("")}`:""}
+  ${stale.length?grp("stale",`עדיין רלוונטי? <span class="cnt">${stale.length}</span> <small class="muted">עבר שבוע מהתאריך ולא נגעת</small>`,`<div class="list">${stale.map(staleRow).join("")}</div>`):""}
   ${!rest.length&&!picked.length?`<p class="muted">אין משימות פתוחות ✔</p>`:""}
   <p class="muted" style="margin-top:8px">שיחות, מפגשים ותזכורות לא מופיעים כאן: יש להם תאריך משלהם.</p>
   <h2>3. שלוש החלטות לשבוע <small>מה הכי מזיז את המספרים. יופיעו בראש מסך הבית עד שבת</small></h2>
@@ -411,11 +424,12 @@ function sunday(){
   wire();
   document.querySelectorAll("[data-p] [data-k]").forEach(b=>b.onclick=async()=>{const id=+b.closest("[data-p]").dataset.p,k=b.dataset.k,w=S.waiting.find(x=>x.id===id);
     const now=new Date().toISOString();
-    const patch=k==="pick"?{picked_week:ws,touched_at:now,snoozed_until:null}:k==="unpick"?{picked_week:null,touched_at:now}:k==="later"?{snoozed_until:addDays(ws,7),picked_week:null,touched_at:now}:k==="done"?{status:"done",closed_at:now}:{status:"dropped",closed_at:now};
+    const patch=k==="pick"?{picked_week:ws,touched_at:now,snoozed_until:null}:k==="unpick"?{picked_week:null,touched_at:now}:k==="later"?{snoozed_until:addDays(ws,7),picked_week:null,touched_at:now}:k==="keep"?{touched_at:now}:k==="done"?{status:"done",closed_at:now}:{status:"dropped",closed_at:now};
     const {error}=await sb.from("waiting").update(patch).eq("id",id);if(error)return toast("שגיאה: "+error.message);
     if(k==="done"&&w&&w.on_done_kpi){const r=await sb.rpc("add_kpi",{p_kpi:w.on_done_kpi,p_delta:1,p_note:w.title});if(!r.error){const kk=S.kpis.find(x=>x.id===w.on_done_kpi);if(kk)kk.current=r.data}}
     if(k==="drop"||k==="done")S.waiting=S.waiting.filter(x=>x.id!==id);else Object.assign(w,patch);
-    toast(k==="pick"?"נכנס לשבוע ✓":k==="unpick"?"בוטל":k==="later"?"לשבוע הבא":k==="done"?"כל הכבוד, סומן כבוצע ✓":"נסגר");route();});
+    toast(k==="pick"?"נכנס לשבוע ✓":k==="unpick"?"בוטל":k==="later"?"לשבוע הבא":k==="keep"?"נשאר פתוח, חזר לרשימה":k==="done"?"כל הכבוד, סומן כבוצע ✓":"נסגר");route();});
+  document.querySelectorAll("details.grp").forEach(d=>d.ontoggle=()=>{d.open?S.openG.add(d.dataset.g):S.openG.delete(d.dataset.g)});
   const ds=$("#dsave"); if(ds) ds.onclick=async()=>{const sat=addDays(t,(6-new Date(t+"T12:00:00").getDay()+7)%7);
     const rows=[1,2,3].map(i=>$("#dc"+i).value.trim()).filter(Boolean).map(x=>{const g=guess(x);return {title:"החלטה לשבוע: "+x,dept:g.dept,kpi:g.kpi,due:sat,source:"sunday-decision"}});
     if(!rows.length)return toast("לכתוב לפחות החלטה אחת");
@@ -440,7 +454,10 @@ function say(){
   wire();
   $("#sf").oninput=e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll("#sl .say").forEach(el=>el.style.display=!q||el.dataset.s.includes(q)?"":"none")};
 }
-function route(){const h=location.hash||"#home";const m=h.match(/^#d\/(\d)/);h==="#sunday"?sunday():h==="#engine"?engine():h==="#say"?say():m?dept(+m[1]):home();window.scrollTo(0,0)}
+// 18.12: jump to the top only when the screen changes; a click inside the same screen keeps the scroll position
+let lastHash=null;
+function route(){const h=location.hash||"#home";const m=h.match(/^#d\/(\d)/);const y=window.scrollY,same=h===lastHash;lastHash=h;
+  h==="#sunday"?sunday():h==="#engine"?engine():h==="#say"?say():m?dept(+m[1]):home();window.scrollTo(0,same?y:0)}
 
 // ---------- actions ----------
 function celebrate(kid){
