@@ -404,7 +404,11 @@ function financeView(){
     <div class="acts">${p._st==="paid"?`<button data-unpay="${p.id}">↩ לא שולם</button>`:`<button class="ok" data-pay="${p.id}">✓ נכנס היום</button>`}</div></div>`;
   const F=S.fin||[];
   const n=v=>Number(v)||0;
-  const mcard=f=>{const inc=n(f.income_org)+n(f.income_one)+n(f.income_other),home=n(f.income_home),left=inc+home-n(f.exp_business)-n(f.exp_home);
+  const mcard=f=>{if(f.income_one==null&&f.exp_home==null&&f.plan_income!=null){const [y,m]=f.month.split("-");const pl=n(f.plan_income)-n(f.plan_exp);
+    return `<div class="card fmonth"><p><b>${HEB_M[+m-1]} ${y}</b> <span class="st" style="--st:var(--line)">תכנון בלבד</span></p>
+    <div class="crow"><span>הכנסות מתוכננות</span><i>עסק + בית</i><b>${ILS(f.plan_income)}</b></div><div class="crow"><span>הוצאות מתוכננות</span><i>עסק + בית</i><b>${ILS(f.plan_exp)}</b></div>
+    <div class="crow"><span><b>צפוי להישאר</b></span><i></i><b style="color:${pl<0?"var(--red)":"var(--green)"}">${ILS(pl)}</b></div>${f.findings?`<p class="muted" style="margin-top:8px;white-space:pre-line">${esc(f.findings)}</p>`:""}</div>`}
+    const inc=n(f.income_org)+n(f.income_one)+n(f.income_other),home=n(f.income_home),left=inc+home-n(f.exp_business)-n(f.exp_home);
     const [y,m]=f.month.split("-");
     return `<div class="card fmonth"><p><b>${HEB_M[+m-1]} ${y}</b> <span class="st" style="--st:${f.status==="done"?"var(--green)":"var(--gold-deep)"}">${f.status==="done"?"תחקור סגור":"בתכנון"}</span></p>
     <div class="crow"><span>הכנסות עסק</span><i>סדנאות והרצאות ${ILS(f.income_org)} · 1:1 ${ILS(f.income_one)}${n(f.income_other)?" · אחר "+ILS(f.income_other):""}</i><b>${ILS(inc)}</b></div>
