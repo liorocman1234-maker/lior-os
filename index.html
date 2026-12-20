@@ -140,6 +140,9 @@ details.more summary::-webkit-details-marker{display:none}details.more summary:a
 .dec{display:flex;flex-direction:column;gap:8px}
 .decs{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--hl);border-radius:16px;padding:12px 14px;margin:12px 0 0;font-size:15px}.decs span{color:var(--accent-sm);font-weight:700}.decs b{font-weight:600}.decs b+b:before{content:"· ";color:var(--muted)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.ftiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:760px){.ftiles{grid-template-columns:repeat(2,1fr)}}
+.ftile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}.ftile .k{font-size:14px;color:var(--muted)}.ftile b{font-family:var(--display);font-size:26px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}.ftile.bad b{color:var(--red)}.ftile .sp{display:flex;flex-direction:column;font-size:13px;color:var(--text)}.ftile .muted{font-size:13px}
+.fmonth{margin-top:10px}
 .chrow{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:8px;margin:8px 0;font-size:15px}.chrow i{display:block;height:8px;border-radius:4px;background:var(--gold)}.chrow b{text-align:left}
 .burst{position:fixed;inset:0;pointer-events:none;z-index:20}
 .burst i{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--gold);animation:fly 1s cubic-bezier(.2,.7,.3,1) forwards}
@@ -229,10 +232,11 @@ async function load(){
     const r2=await sb.from("waiting").select("closed_at").in("status",["done","dropped"]).gte("closed_at",wk);marks=r2.data||[]}catch(e){}
   const markDays=new Set(marks.map(m=>new Date(m.closed_at).toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"}))).size;
   let clients=[];try{const rc=await sb.from("clients").select("*").order("sort");clients=rc.data||[]}catch(e){}
+  let pay=[],fin=[];try{const r3=await sb.from("payments").select("*").order("due");pay=r3.data||[];const r4=await sb.from("finance_months").select("*").order("month",{ascending:false}).limit(6);fin=r4.data||[]}catch(e){}
   // 18.12: last week's picks -> execution score; proposer rows live only in the weekly review until he accepts them
   let prevPick=[];try{const rp=await sb.from("waiting").select("status").eq("picked_week",addDays(weekStart(),-7));prevPick=rp.data||[]}catch(e){}
   const props=waiting.filter(w=>w.source==="proposer");
-  S={depts,kpis,waiting:waiting.filter(w=>w.source!=="proposer"),props,prevPick,tools,runs,metrics,kev:kev||[],use:closed==null||added==null?null:{closed,added},some,markDays,clients};
+  S={depts,kpis,waiting:waiting.filter(w=>w.source!=="proposer"),props,prevPick,tools,runs,metrics,kev:kev||[],use:closed==null||added==null?null:{closed,added},some,markDays,clients,pay,fin};
 }
 function kpiState(k){
   const total=END-START, el=Math.min(1,Math.max(0,(new Date()-START)/total));
@@ -370,6 +374,62 @@ function clientsView(){
   <h2>קורס המאמנים המנטליים, הכשרה 18 <small>${crs.length} תלמידים</small></h2><div class="list">${crs.map(card).join("")}</div>
   ${off.length?`<details class="more"><summary>בהפסקה (${off.length})</summary><div class="list">${off.map(card).join("")}</div></details>`:""}`;
 }
+// dept 4 (20.12): money in the OS. Payments modelled on Lahav's app (due from terms, late/pending/paid, "נכנס היום"),
+// every number split סדנאות והרצאות / 1:1. Monthly tachkir rows (business + home) below. Surprises never appear here.
+const ILS=v=>"₪"+Math.round(Number(v)||0).toLocaleString("he-IL");
+const PAYK={org:"סדנאות והרצאות",one_on_one:"1:1",other:"אחר"};
+const HEB_M=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+function payState(p,t){return p.paid_date?"paid":(p.due&&p.due<t?"late":"pending")}
+function financeView(){
+  const t=today(),ym=t.slice(0,7),mName=HEB_M[+ym.slice(5,7)-1];
+  const ps=(S.pay||[]).map(p=>({...p,_st:payState(p,t)}));
+  const sum=a=>a.reduce((s,p)=>s+(Number(p.amount)||0),0);
+  const split=a=>{const o=sum(a.filter(p=>p.kind==="org")),n=sum(a.filter(p=>p.kind==="one_on_one")),x=sum(a.filter(p=>p.kind==="other"));
+    return `<span>סדנאות והרצאות ${ILS(o)}</span><span>1:1 ${ILS(n)}</span>${x?`<span>אחר ${ILS(x)}</span>`:""}`};
+  const late=ps.filter(p=>p._st==="late"),pend=ps.filter(p=>p._st==="pending");
+  const exp=ps.filter(p=>p._st!=="paid"&&p.due&&p.due.slice(0,7)<=ym),inM=ps.filter(p=>p._st==="paid"&&String(p.paid_date).slice(0,7)===ym);
+  const tile=(k,arr,sub,cls)=>`<div class="ftile${cls?" "+cls:""}"><span class="k">${k}</span><b>${ILS(sum(arr))}</b><div class="sp">${split(arr)}</div>${sub?`<span class="muted">${sub}</span>`:""}</div>`;
+  const orgM=ps.filter(p=>p.kind==="org"&&String(p.service_date||"").slice(0,7)===ym).length;
+  const oneAct=(S.clients||[]).filter(c=>c.active&&c.kind==="one_on_one").length;
+  const noTerms=ps.filter(p=>p._st!=="paid"&&(!p.terms||!(Number(p.amount)>0))).length;
+  const nextDue=pend.filter(p=>p.due).sort((a,b)=>a.due.localeCompare(b.due))[0];
+  let list=ps.filter(p=>p._st!=="paid"||String(p.paid_date)>=addDays(t,-3));
+  const ord={late:0,pending:1,paid:2};
+  list.sort((a,b)=>ord[a._st]-ord[b._st]||String(a.due||"9").localeCompare(String(b.due||"9")));
+  const when=p=>{if(p._st==="paid")return "נכנס ב־"+fmtDate(p.paid_date);if(!p.due)return "חסרים תנאי תשלום";const dd=Math.round((new Date(p.due)-new Date(t))/864e5);
+    return dd<0?`עבר המועד לפני ${-dd} ימים`:dd===0?"מועד התשלום היום":`עד ${fmtDate(p.due)} · בעוד ${dd} ימים`};
+  const SC={late:["באיחור","var(--red)"],pending:["ממתין","var(--gold-deep)"],paid:["שולם","var(--green)"]};
+  const row=p=>`<div class="item"><div class="t"><p><b>${esc(p.client)}</b> · ${Number(p.amount)>0?ILS(p.amount):'<span style="color:var(--red)">חסר סכום</span>'} <span class="st" style="--st:${SC[p._st][1]}">${SC[p._st][0]}</span></p>
+    <span class="muted">${PAYK[p.kind]||""}${p.descr?" · "+esc(p.descr):""}${p.service_date&&p.kind==="org"?" · "+fmtDate(p.service_date):""}${p.terms?" · "+esc(p.terms):""} · ${when(p)}</span></div>
+    <div class="acts">${p._st==="paid"?`<button data-unpay="${p.id}">↩ לא שולם</button>`:`<button class="ok" data-pay="${p.id}">✓ נכנס היום</button>`}</div></div>`;
+  const F=S.fin||[];
+  const n=v=>Number(v)||0;
+  const mcard=f=>{const inc=n(f.income_org)+n(f.income_one)+n(f.income_other),home=n(f.income_home),left=inc+home-n(f.exp_business)-n(f.exp_home);
+    const [y,m]=f.month.split("-");
+    return `<div class="card fmonth"><p><b>${HEB_M[+m-1]} ${y}</b> <span class="st" style="--st:${f.status==="done"?"var(--green)":"var(--gold-deep)"}">${f.status==="done"?"תחקור סגור":"בתכנון"}</span></p>
+    <div class="crow"><span>הכנסות עסק</span><i>סדנאות והרצאות ${ILS(f.income_org)} · 1:1 ${ILS(f.income_one)}${n(f.income_other)?" · אחר "+ILS(f.income_other):""}</i><b>${ILS(inc)}</b></div>
+    <div class="crow"><span>הוצאות עסק</span><i></i><b>${ILS(f.exp_business)}</b></div>
+    <div class="crow"><span>הכנסות בית</span><i>שיקום, להב</i><b>${ILS(home)}</b></div>
+    <div class="crow"><span>הוצאות בית</span><i></i><b>${ILS(f.exp_home)}</b></div>
+    <div class="crow"><span><b>נשאר בחודש</b></span><i>${f.plan_income!=null?`בתכנון: הכנסות ${ILS(f.plan_income)}, הוצאות ${ILS(f.plan_exp)}`:""}</i><b style="color:${left<0?"var(--red)":"var(--green)"}">${ILS(left)}</b></div>
+    ${f.balance_end!=null?`<div class="crow"><span>יתרה בסוף החודש</span><i></i><b>${ILS(f.balance_end)}</b></div>`:""}
+    ${f.findings?`<p class="muted" style="margin-top:8px;white-space:pre-line">${esc(f.findings)}</p>`:""}</div>`};
+  return `<h2>כסף נכנס <small>${orgM} סדנאות והרצאות ב${mName} · ${oneAct} מתאמנים 1:1</small></h2>
+  <div class="ftiles">${tile("באיחור",late,late.length?late.length+" שעבר המועד שלהם":"אין איחורים",late.length?"bad":"")}
+  ${tile("ממתין לתשלום",pend,nextDue?"הבא: "+esc(nextDue.client)+" עד "+fmtDate(nextDue.due):pend.length+" תשלומים")}
+  ${tile("צפוי להיכנס ב"+mName,exp,exp.length+" תשלומים · כבר נכנס "+ILS(sum(inM)))}
+  ${tile("נכנס ב"+mName,inM,inM.length+" תשלומים")}</div>
+  ${noTerms?`<p class="muted" style="margin-top:8px;color:var(--red)">${noTerms} תשלומים בלי סכום או בלי תנאי תשלום. להגיד לי מה סוכם ואעדכן.</p>`:""}
+  <div class="list" style="margin-top:10px">${list.length?list.map(row).join(""):'<p class="muted">אין תשלומים פתוחים</p>'}</div>
+  <h2>התחקור החודשי <small>עסק + בית · מתמלא בתחקור ב-11 לחודש</small></h2>
+  ${F.length?F.map(mcard).join(""):'<p class="muted">עוד אין חודש סגור. אחרי התחקור הכלכלי הבא המספרים יופיעו כאן.</p>'}`;
+}
+function wirePay(){
+  const set=async(id,v)=>{const {data,error}=await sb.from("payments").update({paid_date:v,updated_at:new Date().toISOString()}).eq("id",id).select().single();
+    if(error)return toast("שגיאה: "+error.message);S.pay=S.pay.map(p=>p.id===data.id?data:p);toast(v?"סומן כנכנס ✔":"הוחזר ללא שולם");route()};
+  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>set(+b.dataset.pay,today()));
+  document.querySelectorAll("[data-unpay]").forEach(b=>b.onclick=()=>set(+b.dataset.unpay,null));
+}
 const DEPT_KPI={2:["calls_held","closes"],3:["center_dates","hitech"]};
 function dept(id){
   const d=S.depts.find(x=>x.id===id); if(!d) return home();
@@ -383,11 +443,13 @@ function dept(id){
   ${DEPT_KPI[id]?kpiCards(DEPT_KPI[id]):""}
   ${(()=>{const dm=S.metrics.filter(m=>m.dept===id&&!m.id.startsWith("src_")&&!TECH.includes(m.id));return dm.length?`<div class="nums" style="margin-top:10px">${dm.slice(0,6).map(m=>`<div><b>${Number(m.value).toLocaleString("he-IL")}</b><span>${esc(m.label)}</span></div>`).join("")}</div>`:""})()}
   ${(()=>{if(id!==1)return "";const ch=S.metrics.filter(m=>m.id.startsWith("src_")).sort((a,b)=>b.value-a.value);const tot=ch.reduce((a,m)=>a+Number(m.value),0);if(!ch.length)return "";return `<h2>מאיפה הגיעו הלידים <small>7 ימים</small></h2><div class="card">${tot?ch.filter(m=>m.value>0).map(m=>`<div class="chrow"><span>${esc(m.label.replace("לידים 7 ימים: ",""))}</span><i style="width:${Math.round(m.value/tot*100)}%"></i><b>${m.value}</b></div>`).join(""):`<p class="muted">אין עדיין לידים עם מקור בשבוע האחרון</p>`}</div>`})()}
+  ${id===4?financeView():""}
   ${id===5?clientsView():""}
   <h2>מה מחכה לך <small>${waiting.length?waiting.length+" דברים":""}</small></h2>${waitingItems(waiting)}
   ${rooms.length?`<h2>לפתוח</h2><div class="rooms">${rooms.map(r=>`<a href="${esc(r.output)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a>`).join("")}</div>`:""}
   ${pfiles.length?`<h2>קבצים <small>לחיצה מעתיקה את הנתיב</small></h2><div class="rooms">${pfiles.map(r=>`<span class="path" data-copy="${esc(r.output||"")}">${esc(r.name)}</span>`).join("")}</div>`:""}`);
   wire();
+  if(id===4)wirePay();
 }
 // weekly review = the first step of the Friday/Saturday tachkir: numbers -> pick this week's tasks -> 3 decisions -> "תמשוך לי משימות לתחקור"
 const AUTO_SRC=["calendar","session-brief","call-prep","rhythm","sunday-decision"];
