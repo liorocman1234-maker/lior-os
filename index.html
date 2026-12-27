@@ -403,7 +403,10 @@ function financeView(){
   const all=(S.pay||[]).map(p=>({...p,_st:payState(p,t)})).filter(p=>p._st!=="cancelled");
   // months that have no monthly rows yet: expected from the active trainees + the fixed monthly income of the latest month
   const fixed=[...new Map(all.filter(p=>p.kind==="other"&&/^oo:/.test(p.ext_id||"")).map(p=>[p.client_id,p])).values()];
-  const guess=m=>m<=now||all.some(p=>(p.ext_id||"").endsWith(":"+m))?[]:[...(S.clients||[]).filter(c=>c.active&&c.kind==="one_on_one"&&n(c.monthly_amount)>0).map(c=>({kind:"one_on_one",client:c.name,amount:c.monthly_amount})),...fixed.map(p=>({kind:"other",client:p.client,amount:p.amount}))].map(p=>({...p,_st:"guess",due:m+"-28",descr:"קבוע בכל חודש"}));
+  // 27.12: accompaniment (and Eitan) of month M is paid by the 10th of M+1; only rehab lands in its own month
+  const has=(id,m)=>(S.pay||[]).some(p=>p.ext_id===`oo:${id}:${m}`),svc=(id,m)=>id==="rehab"?m:mAdd(m,-1);
+  const guess=m=>m<=now?[]:[...(S.clients||[]).filter(c=>c.active&&c.kind==="one_on_one"&&n(c.monthly_amount)>0).map(c=>({id0:c.id,kind:"one_on_one",client:c.name,amount:c.monthly_amount,w:"ליווי"})),...fixed.map(p=>({id0:p.client_id,kind:"other",client:p.client,amount:p.amount,w:"מנטורינג"}))]
+    .filter(p=>!has(p.id0,svc(p.id0,m))).map(({id0,w,...p})=>({...p,_st:"guess",due:m+(id0==="rehab"?"-28":"-10"),eom:id0==="rehab",descr:id0==="rehab"?"קבוע חודשי":w+" חודש "+mName(svc(id0,m))}));
   const firm=all.filter(p=>p._st!=="maybe");
   const paidIn=m=>firm.filter(p=>p._st==="paid"&&String(p.paid_date).slice(0,7)===m);
   const dueIn=m=>[...firm.filter(p=>p._st!=="paid"&&p.due&&(p.due.slice(0,7)===m||(m===now&&p.due<t))),...guess(m)];
@@ -412,7 +415,7 @@ function financeView(){
   const acc=(S.acc||[]).slice().sort((a,b)=>a.sort-b.sort),asOf=acc.length?acc.map(a=>a.as_of).sort()[0]:null;
 
   // how the date was computed, in words
-  const why=p=>{if(p._st==="paid")return "נכנס ב־"+fmtDate(p.paid_date);if(p._st==="guess")return "קבוע, עד סוף החודש";
+  const why=p=>{if(p._st==="paid")return "נכנס ב־"+fmtDate(p.paid_date);if(p._st==="guess")return p.eom?"קבוע, עד סוף החודש":"עד "+fmtDate(p.due);
     if(!p.due)return p.terms?"אין עדיין תאריך":"לא סוכם מתי משלמים";
     const k=/^שוטף\+(\d+)/.exec(p.terms||"");
     return k?`${fmtDate(p.service_date)} + שוטף ${k[1]} = עד ${fmtDate(p.due)}`:(p._st==="late"?"המועד עבר ב־":"עד ")+fmtDate(p.due)};
