@@ -140,11 +140,22 @@ details.more summary::-webkit-details-marker{display:none}details.more summary:a
 .dec{display:flex;flex-direction:column;gap:8px}
 .decs{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--hl);border-radius:16px;padding:12px 14px;margin:12px 0 0;font-size:15px}.decs span{color:var(--accent-sm);font-weight:700}.decs b{font-weight:600}.decs b+b:before{content:"· ";color:var(--muted)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.ftiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:760px){.ftiles{grid-template-columns:repeat(2,1fr)}}
-.ftile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}.ftile .k{font-size:14px;color:var(--muted)}.ftile b{font-family:var(--display);font-size:26px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}.ftile.bad b{color:var(--red)}.ftile .sp{display:flex;flex-direction:column;font-size:13px;color:var(--text)}.ftile .muted{font-size:13px}
-.fmonth{margin-top:10px}
-.ftabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.ftabs button{min-height:44px;padding:0 16px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--text);font-weight:600;font-size:15px}.ftabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.fnote{font-size:14px;color:var(--muted);margin:-4px 0 10px}
+/* finance v3 (27.12) */
+.ftop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.fseg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}.fseg button{background:none;border:0;min-height:48px;padding:0 30px;border-radius:999px;font-family:var(--display);font-weight:900;font-size:18px;color:var(--muted)}.fseg button.on{background:var(--navy);color:var(--cream)}
+.fmon{display:flex;align-items:center;gap:4px}.fmon b{min-width:112px;text-align:center;font-family:var(--display);font-size:18px}.fmon button{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:22px;line-height:1;color:var(--text)}
+.fhero{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:20px;background:var(--hero);color:var(--cream);border-radius:20px;padding:22px 24px;margin-bottom:18px}.fhero span{font-size:15px;opacity:.85}.fhero>div>b{display:block;font-family:var(--display);font-size:38px;font-weight:900;line-height:1.15;color:var(--gold);font-variant-numeric:tabular-nums}
+.facc{border-inline-start:1px solid rgba(244,239,226,.2);padding-inline-start:20px;font-size:15px}.facc p{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.facc b{font-variant-numeric:tabular-nums}.facc small{font-size:13px;opacity:.75}
+.fmix p{margin-bottom:8px}.fbar{display:flex;gap:3px;height:12px;border-radius:999px;overflow:hidden;margin-bottom:12px}.fbar i{display:block;min-width:4px}.k-one_on_one{background:var(--gold-deep)}.k-org{background:var(--navy2)}.k-other{background:var(--gold)}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.fchips button{min-height:44px;padding:0 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:15px;display:inline-flex;align-items:center;gap:7px}.fchips button.on{border-color:var(--navy2);box-shadow:inset 0 0 0 1px var(--navy2);font-weight:700}.fchips i{width:10px;height:10px;border-radius:50%}.fchips b{font-variant-numeric:tabular-nums}
+.fbox,.fnext .card{box-shadow:var(--shadow);padding:16px 18px}.fbox{margin-bottom:14px}.fbox .fhd,.fnext .fhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}.fbox h3,.fnext h3{font-size:18px}.fbox .fhd b,.fnext .fhd b{font-family:var(--display);font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.fsub{font-size:14px;color:var(--muted);margin-bottom:6px}.fh{font-size:18px;margin:22px 0 10px}.fempty{padding:20px}.fask{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.fbox ul{list-style:none}.frow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.fdot{flex:none;width:10px;height:10px;border-radius:50%}.fwho{flex:1;min-width:0;display:grid;grid-template-columns:1.1fr 1.3fr 1.5fr;gap:4px 12px;align-items:baseline}.fwho span{font-size:14px;color:var(--muted)}.frow strong{min-width:74px;text-align:left;font-variant-numeric:tabular-nums}
+.fbtn{min-height:44px;width:84px;border-radius:999px;background:var(--gold);color:var(--on-gold);font-weight:700;font-size:15px}.fbtn.ghost{background:none;color:var(--muted);font-weight:400}.fbtn-gap{width:84px}
+.fnext{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px}.fnext p{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.fnext small{display:block;font-size:13px;color:var(--muted)}.fnext p b{font-variant-numeric:tabular-nums}
+.fcat{border-top:1px solid var(--line)}.fcat summary{display:grid;grid-template-columns:150px 1fr 84px;gap:12px;align-items:center;min-height:48px;cursor:pointer;list-style:none}.fcat summary::-webkit-details-marker{display:none}.fcat summary i{height:10px;border-radius:999px;background:var(--card2);overflow:hidden}.fcat u{display:block;height:100%;background:var(--gold-deep);border-radius:999px}.fcat.ask u{background:var(--red)}.fcat summary b,.fcat li b{text-align:left;font-variant-numeric:tabular-nums}.fcat[open]>summary span{font-weight:700}
+.fcat ul{padding:0 0 10px}.fcat li{display:grid;grid-template-columns:1fr auto 84px;gap:12px;padding:5px 0;font-size:15px}.fcat small{color:var(--muted);font-size:13px}
+@media(max-width:640px){.fseg{flex:1}.fseg button{flex:1;padding:0 12px}.fmon{width:100%;justify-content:center}.fhero{grid-template-columns:1fr 1fr;padding:18px;gap:14px}.fhero>div>b{font-size:29px}.facc{grid-column:1/-1;border-inline-start:0;padding:12px 0 0;border-top:1px solid rgba(244,239,226,.2)}.fwho{grid-template-columns:1fr;gap:0}.frow{gap:9px}.fbtn{width:70px;font-size:14px}.fbtn-gap{display:none}.fcat summary{grid-template-columns:118px 1fr 70px;gap:8px}.fcat li{grid-template-columns:1fr auto 66px;gap:8px}}
 .chrow{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:8px;margin:8px 0;font-size:15px}.chrow i{display:block;height:8px;border-radius:4px;background:var(--gold)}.chrow b{text-align:left}
 .burst{position:fixed;inset:0;pointer-events:none;z-index:20}
 .burst i{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--gold);animation:fly 1s cubic-bezier(.2,.7,.3,1) forwards}
@@ -234,11 +245,11 @@ async function load(){
     const r2=await sb.from("waiting").select("closed_at").in("status",["done","dropped"]).gte("closed_at",wk);marks=r2.data||[]}catch(e){}
   const markDays=new Set(marks.map(m=>new Date(m.closed_at).toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"}))).size;
   let clients=[];try{const rc=await sb.from("clients").select("*").order("sort");clients=rc.data||[]}catch(e){}
-  let pay=[],fin=[],exp=[];try{const r3=await sb.from("payments").select("*").order("due");pay=r3.data||[];const r4=await sb.from("finance_months").select("*").order("month",{ascending:false}).limit(6);fin=r4.data||[];const r5=await sb.from("expenses").select("*").order("month",{ascending:false}).limit(800);exp=r5.data||[]}catch(e){}
+  let pay=[],fin=[],exp=[],acc=[];try{const r3=await sb.from("payments").select("*").order("due");pay=r3.data||[];const r4=await sb.from("finance_months").select("*").order("month",{ascending:false}).limit(6);fin=r4.data||[];const r5=await sb.from("expenses").select("*").order("month",{ascending:false}).limit(1000);exp=r5.data||[];const r6=await sb.from("fin_accounts").select("*");acc=r6.data||[]}catch(e){}
   // 18.12: last week's picks -> execution score; proposer rows live only in the weekly review until he accepts them
   let prevPick=[];try{const rp=await sb.from("waiting").select("status").eq("picked_week",addDays(weekStart(),-7));prevPick=rp.data||[]}catch(e){}
   const props=waiting.filter(w=>w.source==="proposer");
-  S={depts,kpis,waiting:waiting.filter(w=>w.source!=="proposer"),props,prevPick,tools,runs,metrics,kev:kev||[],use:closed==null||added==null?null:{closed,added},some,markDays,clients,pay,fin,exp};
+  S={depts,kpis,waiting:waiting.filter(w=>w.source!=="proposer"),props,prevPick,tools,runs,metrics,kev:kev||[],use:closed==null||added==null?null:{closed,added},some,markDays,clients,pay,fin,exp,acc};
 }
 function kpiState(k){
   const total=END-START, el=Math.min(1,Math.max(0,(new Date()-START)/total));
@@ -274,7 +285,7 @@ function frame(active,body){
   <div class="wrap"><nav class="tabs"><a href="#home" class="${active==="home"?"on":""}">בית</a><a href="#sunday" class="${active==="sunday"?"on":""}">סקירה שבועית</a>
   ${S.depts.map(d=>`<a href="#d/${d.id}" class="${active==d.id?"on":""}">${icon(d.id)}${d.name}</a>`).join("")}<a href="#engine" class="${active==="engine"?"on":""}" style="opacity:.75">⚙ חדר מכונות</a></nav>
   ${body}
-  <div class="foot"><span>מערכת ההפעלה · גרסה 2.6</span><button id="out">יציאה</button></div></div>`;
+  <div class="foot"><span>מערכת ההפעלה · גרסה 3.0</span><button id="out">יציאה</button></div></div>`;
   $("#out").onclick=async()=>{await sb.auth.signOut();location.reload()};
   const on=document.querySelector("nav.tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"center"});
 }
@@ -378,78 +389,81 @@ function clientsView(){
 }
 // dept 4 (20.12): money in the OS. Payments modelled on Lahav's app (due from terms, late/pending/paid, "נכנס היום"),
 // every number split סדנאות והרצאות / 1:1. Monthly tachkir rows (business + home) below. Surprises never appear here.
-const ILS=v=>"₪"+Math.round(Number(v)||0).toLocaleString("he-IL");
+const ILS=v=>{const x=Math.round(Number(v)||0);return (x<0?"\u2066-":"")+"₪"+Math.abs(x).toLocaleString("en-US")+(x<0?"\u2069":"")};
 const PAYK={org:"סדנאות והרצאות",one_on_one:"מתאמנים",other:"אחר"};
 const HEB_M=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
-function payState(p,t){return p.paid_date?"paid":(p.due&&p.due<t?"late":"pending")}
+function payState(p,t){return p.state==="cancelled"?"cancelled":p.paid_date?"paid":p.state==="maybe"?"maybe":(p.due&&p.due<t?"late":"pending")}
+// finance page v3 (27.12.2026): two views at the top (הכנסות / הוצאות), month arrows, when each payment lands and why
 function financeView(){
-  const t=today(),ym=t.slice(0,7),mName=HEB_M[+ym.slice(5,7)-1];
-  const FT=window.FT||"all",ET=window.ET||"shared",KF={all:null,org:"org",one:"one_on_one",other:"other"};
-  const ps=(S.pay||[]).map(p=>({...p,_st:payState(p,t)})).filter(p=>!KF[FT]||p.kind===KF[FT]);
-  const tabs=(attr,cur,opts)=>`<div class="ftabs">${opts.map(([k,l])=>`<button data-${attr}="${k}" class="${cur===k?"on":""}">${l}</button>`).join("")}</div>`;
-  const FNOTE={one:"נוצר לבד בכל 1 לחודש מהמתאמנים הפעילים. את \"נכנס\" מסמנים ידנית, עד שהחיבור לבנק (Financy) יאושר ויסמן לבד.",other:"קבוע בכל חודש: שיקום 4,700 ₪, איתן 2,200 ₪."};
-  const sum=a=>a.reduce((s,p)=>s+(Number(p.amount)||0),0);
-  const split=a=>{const o=sum(a.filter(p=>p.kind==="org")),n=sum(a.filter(p=>p.kind==="one_on_one")),x=sum(a.filter(p=>p.kind==="other"));
-    return `<span>סדנאות והרצאות ${ILS(o)}</span><span>מתאמנים ${ILS(n)}</span>${x?`<span>אחר ${ILS(x)}</span>`:""}`};
-  const late=ps.filter(p=>p._st==="late"),pend=ps.filter(p=>p._st==="pending");
-  const exp=ps.filter(p=>p._st!=="paid"&&p.due&&p.due.slice(0,7)<=ym),inM=ps.filter(p=>p._st==="paid"&&String(p.paid_date).slice(0,7)===ym);
-  const tile=(k,arr,sub,cls)=>`<div class="ftile${cls?" "+cls:""}"><span class="k">${k}</span><b>${ILS(sum(arr))}</b><div class="sp">${split(arr)}</div>${sub?`<span class="muted">${sub}</span>`:""}</div>`;
-  const orgM=(S.pay||[]).filter(p=>p.kind==="org"&&String(p.service_date||"").slice(0,7)===ym).length;
-  const oneAct=(S.clients||[]).filter(c=>c.active&&c.kind==="one_on_one").length;
-  const noTerms=ps.filter(p=>p._st!=="paid"&&(!p.terms||!(Number(p.amount)>0))).length;
-  const nextDue=pend.filter(p=>p.due).sort((a,b)=>a.due.localeCompare(b.due))[0];
-  let list=ps.filter(p=>p._st!=="paid"||String(p.paid_date)>=addDays(t,-3));
-  const ord={late:0,pending:1,paid:2};
-  list.sort((a,b)=>ord[a._st]-ord[b._st]||String(a.due||"9").localeCompare(String(b.due||"9")));
-  const when=p=>{if(p._st==="paid")return "נכנס ב־"+fmtDate(p.paid_date);if(!p.due)return "חסרים תנאי תשלום";const dd=Math.round((new Date(p.due)-new Date(t))/864e5);
-    return dd<0?`עבר המועד לפני ${-dd} ימים`:dd===0?"מועד התשלום היום":`עד ${fmtDate(p.due)} · בעוד ${dd} ימים`};
-  const SC={late:["באיחור","var(--red)"],pending:["ממתין","var(--gold-deep)"],paid:["שולם","var(--green)"]};
-  const row=p=>`<div class="item"><div class="t"><p><b>${esc(p.client)}</b> · ${Number(p.amount)>0?ILS(p.amount):'<span style="color:var(--red)">חסר סכום</span>'} <span class="st" style="--st:${SC[p._st][1]}">${SC[p._st][0]}</span></p>
-    <span class="muted">${PAYK[p.kind]||""}${p.descr?" · "+esc(p.descr):""}${p.service_date&&p.kind==="org"?" · "+fmtDate(p.service_date):""}${p.terms?" · "+esc(p.terms):""} · ${when(p)}</span></div>
-    <div class="acts">${p._st==="paid"?`<button data-unpay="${p.id}">↩ לא שולם</button>`:`<button class="ok" data-pay="${p.id}">✓ נכנס היום</button>`}</div></div>`;
-  const F=S.fin||[];
-  const n=v=>Number(v)||0;
-  const mcard=f=>{if(f.income_one==null&&f.exp_home==null&&f.plan_income!=null){const [y,m]=f.month.split("-");const pl=n(f.plan_income)-n(f.plan_exp);
-    return `<div class="card fmonth"><p><b>${HEB_M[+m-1]} ${y}</b> <span class="st" style="--st:var(--line)">תכנון בלבד</span></p>
-    <div class="crow"><span>הכנסות מתוכננות</span><i>עסק + בית</i><b>${ILS(f.plan_income)}</b></div><div class="crow"><span>הוצאות מתוכננות</span><i>עסק + בית</i><b>${ILS(f.plan_exp)}</b></div>
-    <div class="crow"><span><b>צפוי להישאר</b></span><i></i><b style="color:${pl<0?"var(--red)":"var(--green)"}">${ILS(pl)}</b></div>${f.findings?`<p class="muted" style="margin-top:8px;white-space:pre-line">${esc(f.findings)}</p>`:""}</div>`}
-    const inc=n(f.income_org)+n(f.income_one)+n(f.income_other),home=n(f.income_home),left=inc+home-n(f.exp_business)-n(f.exp_home);
-    const [y,m]=f.month.split("-");
-    return `<div class="card fmonth"><p><b>${HEB_M[+m-1]} ${y}</b> <span class="st" style="--st:${f.status==="done"?"var(--green)":"var(--gold-deep)"}">${f.status==="done"?"תחקור סגור":"בתכנון"}</span></p>
-    <div class="crow"><span>הכנסות עסק</span><i>סדנאות והרצאות ${ILS(f.income_org)} · מתאמנים ${ILS(f.income_one)}${n(f.income_other)?" · אחר "+ILS(f.income_other):""}</i><b>${ILS(inc)}</b></div>
-    <div class="crow"><span>הוצאות עסק</span><i></i><b>${ILS(f.exp_business)}</b></div>
-    <div class="crow"><span>הכנסות בית</span><i>להב למשותף</i><b>${ILS(home)}</b></div>
-    <div class="crow"><span>הוצאות בית</span><i>${f.exp_shared!=null||f.exp_personal_old!=null?`משותף ${ILS(f.exp_shared)} · פרטי ישן ${ILS(f.exp_personal_old)}`:""}</i><b>${ILS(f.exp_home)}</b></div>
-    <div class="crow"><span><b>נשאר בחודש</b></span><i>${f.plan_income!=null?`בתכנון: הכנסות ${ILS(f.plan_income)}, הוצאות ${ILS(f.plan_exp)}`:""}</i><b style="color:${left<0?"var(--red)":"var(--green)"}">${ILS(left)}</b></div>
-    ${f.balance_end!=null?`<div class="crow"><span>יתרה בסוף החודש</span><i></i><b>${ILS(f.balance_end)}</b></div>`:""}
-    ${f.findings?`<p class="muted" style="margin-top:8px;white-space:pre-line">${esc(f.findings)}</p>`:""}</div>`};
-  const ACC={shared:"חשבון משותף",business:"חשבון עסקי",personal_old:"חשבון פרטי ישן"},COL={shared:"exp_shared",business:"exp_business",personal_old:"exp_personal_old"};
-  const X=(S.exp||[]).filter(x=>x.account===ET);
-  const months=[...new Set([...X.map(x=>x.month),...F.filter(f=>f[COL[ET]]!=null).map(f=>f.month)])].sort().reverse().slice(0,6);
-  const ecard=mo=>{const rows=X.filter(x=>x.month===mo),fm=F.find(f=>f.month===mo);const tot=rows.length?sum(rows):n(fm&&fm[COL[ET]]);
-    const g={};rows.forEach(x=>{const k=x.category||"אחר";g[k]=(g[k]||0)+n(x.amount)});const [y,m]=mo.split("-");
-    return `<div class="card fmonth"><p><b>${HEB_M[+m-1]} ${y}</b> · <b>${ILS(tot)}</b></p>${Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="crow"><span>${esc(k)}</span><i></i><b>${ILS(v)}</b></div>`).join("")}</div>`};
-  const expHtml=`<h2>הוצאות <small>לפי חשבון · מתמלא בתחקור הכלכלי ב-11 לחודש</small></h2>
-  ${tabs("et",ET,[["shared","חשבון משותף"],["business","חשבון עסקי"],["personal_old","חשבון פרטי ישן"]])}
-  ${months.length?months.map(ecard).join(""):`<p class="muted">עוד אין הוצאות ב${ACC[ET]}. הן נכנסות בתחקור הכלכלי הבא, ואוטומטית כשהחיבור לבנק (Financy) יאושר.</p>`}`;
-  return `<h2>הכנסות <small>${orgM} סדנאות והרצאות ב${mName} · ${oneAct} מתאמנים</small></h2>
-  ${tabs("ft",FT,[["all","הכל"],["org","סדנאות והרצאות"],["one","כסף ממתאמנים"],["other","אחר"]])}
-  ${FNOTE[FT]?`<p class="fnote">${FNOTE[FT]}</p>`:""}
-  <div class="ftiles">${tile("באיחור",late,late.length?late.length+" שעבר המועד שלהם":"אין איחורים",late.length?"bad":"")}
-  ${tile("ממתין לתשלום",pend,nextDue?"הבא: "+esc(nextDue.client)+" עד "+fmtDate(nextDue.due):pend.length+" תשלומים")}
-  ${tile("צפוי להיכנס ב"+mName,exp,exp.length+" תשלומים · כבר נכנס "+ILS(sum(inM)))}
-  ${tile("נכנס ב"+mName,inM,inM.length+" תשלומים")}</div>
-  ${noTerms?`<p class="muted" style="margin-top:8px;color:var(--red)">${noTerms} תשלומים בלי סכום או בלי תנאי תשלום. להגיד לי מה סוכם ואעדכן.</p>`:""}
-  <div class="list" style="margin-top:10px">${list.length?list.map(row).join(""):'<p class="muted">אין תשלומים פתוחים</p>'}</div>
-  ${expHtml}
-  <h2>התחקור החודשי <small>עסק + בית · מתמלא בתחקור ב-11 לחודש</small></h2>
-  ${F.length?F.map(mcard).join(""):'<p class="muted">עוד אין חודש סגור. אחרי התחקור הכלכלי הבא המספרים יופיעו כאן.</p>'}`;
+  const t=today(),now=t.slice(0,7),n=v=>Number(v)||0,sum=a=>a.reduce((s,p)=>s+n(p.amount),0);
+  const mAdd=(m,k)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+k,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+  const mName=m=>HEB_M[+m.slice(5)-1]+(m.slice(0,4)===now.slice(0,4)?"":" "+m.slice(0,4));
+  const V=window.FV||"in",FT=window.FT||"all",ET=window.ET||"all",M=window.FM||now;
+  const KIND={one_on_one:"מתאמנים",org:"סדנאות והרצאות",other:"אחר"};
+  const all=(S.pay||[]).map(p=>({...p,_st:payState(p,t)})).filter(p=>p._st!=="cancelled");
+  // months that have no monthly rows yet: expected from the active trainees + the fixed monthly income of the latest month
+  const fixed=[...new Map(all.filter(p=>p.kind==="other"&&/^oo:/.test(p.ext_id||"")).map(p=>[p.client_id,p])).values()];
+  const guess=m=>m<=now||all.some(p=>(p.ext_id||"").endsWith(":"+m))?[]:[...(S.clients||[]).filter(c=>c.active&&c.kind==="one_on_one"&&n(c.monthly_amount)>0).map(c=>({kind:"one_on_one",client:c.name,amount:c.monthly_amount})),...fixed.map(p=>({kind:"other",client:p.client,amount:p.amount}))].map(p=>({...p,_st:"guess",due:m+"-28",descr:"קבוע בכל חודש"}));
+  const firm=all.filter(p=>p._st!=="maybe");
+  const paidIn=m=>firm.filter(p=>p._st==="paid"&&String(p.paid_date).slice(0,7)===m);
+  const dueIn=m=>[...firm.filter(p=>p._st!=="paid"&&p.due&&(p.due.slice(0,7)===m||(m===now&&p.due<t))),...guess(m)];
+  const X=(S.exp||[]).filter(x=>x.month===M),inn=sum(paidIn(M)),exp=sum(dueIn(M)),out=sum(X);
+  const seg=(attr,cur,o,cls)=>`<div class="${cls}" role="group">${o.map(([k,l])=>`<button data-${attr}="${k}" aria-pressed="${cur===k}" class="${cur===k?"on":""}">${l}</button>`).join("")}</div>`;
+  const acc=(S.acc||[]).slice().sort((a,b)=>a.sort-b.sort),asOf=acc.length?acc.map(a=>a.as_of).sort()[0]:null;
+
+  // how the date was computed, in words
+  const why=p=>{if(p._st==="paid")return "נכנס ב־"+fmtDate(p.paid_date);if(p._st==="guess")return "קבוע, עד סוף החודש";
+    if(!p.due)return p.terms?"אין עדיין תאריך":"לא סוכם מתי משלמים";
+    const k=/^שוטף\+(\d+)/.exec(p.terms||"");
+    return k?`${fmtDate(p.service_date)} + שוטף ${k[1]} = עד ${fmtDate(p.due)}`:(p._st==="late"?"המועד עבר ב־":"עד ")+fmtDate(p.due)};
+  const DOT={paid:"var(--green)",late:"var(--red)",pending:"var(--gold)",guess:"var(--line)",maybe:"var(--line)"};
+  const row=p=>`<li class="frow"><i class="fdot" style="background:${DOT[p._st]}"></i><div class="fwho"><b>${esc(p.client)}</b><span>${esc(p.descr||KIND[p.kind]||"")}</span><span class="fwhen">${why(p)}</span></div>
+    <strong>${n(p.amount)>0?ILS(p.amount):"חסר סכום"}</strong>${p.id&&p._st!=="maybe"?(p._st==="paid"?`<button class="fbtn ghost" data-unpay="${p.id}" aria-label="לבטל את הסימון של ${esc(p.client)}">ביטול</button>`:`<button class="fbtn" data-pay="${p.id}" aria-label="${esc(p.client)}: נכנס">נכנס ✓</button>`):'<span class="fbtn-gap"></span>'}</li>`;
+  const f=a=>a.filter(p=>FT==="all"||p.kind===FT),by=(a,b)=>String(a.due||"9").localeCompare(String(b.due||"9"))||n(b.amount)-n(a.amount);
+  const block=(title,note,arr)=>arr.length?`<section class="card fbox"><div class="fhd"><h3>${title}</h3><b>${ILS(sum(arr))}</b></div>${note?`<p class="fsub">${note}</p>`:""}<ul>${arr.map(row).join("")}</ul></section>`:"";
+
+  const inHtml=()=>{
+    const got=f(paidIn(M)),wait=f(dueIn(M)).sort(by),tot=[...paidIn(M),...dueIn(M)],T=sum(tot)||1;
+    const mix=Object.keys(KIND).map(k=>[k,sum(tot.filter(p=>p.kind===k))]);
+    const later=[...new Set([mAdd(M,1),mAdd(M,2),...firm.filter(p=>p._st!=="paid"&&p.due&&p.due.slice(0,7)>M).map(p=>p.due.slice(0,7))])].filter(m=>m>M&&m>now).sort().slice(0,3);
+    const noDate=f(firm.filter(p=>p._st!=="paid"&&!p.due)),maybe=f(all.filter(p=>p._st==="maybe"));
+    const noAmt=(S.clients||[]).filter(c=>c.active&&c.kind==="one_on_one"&&!(n(c.monthly_amount)>0));
+    return `<div class="fmix"><p>ממה מורכב ${mName(M)}: <b>${ILS(sum(tot))}</b></p><div class="fbar" aria-hidden="true">${mix.filter(x=>x[1]>0).map(([k,v])=>`<i class="k-${k}" style="flex:${v/T}"></i>`).join("")}</div>
+      ${seg("ft",FT,[["all","הכל"],...mix.map(([k,v])=>[k,`<i class="k-${k}"></i>${KIND[k]} <b>${ILS(v)}</b>`])],"fchips")}</div>
+    ${noAmt.length?`<p class="fask">חסר סכום חודשי: <b>${noAmt.map(c=>esc(c.name)).join(", ")}</b>. להגיד לי כמה, ואוסיף.</p>`:""}
+    ${block(M<now?"לא סומן כנכנס":"עוד צפוי ב"+mName(M),"",wait)}
+    ${block("נכנס ב"+mName(M),"",got)}
+    ${!wait.length&&!got.length?`<p class="card fempty">אין הכנסות רשומות ב${mName(M)}.</p>`:""}
+    ${M>=now?`<h3 class="fh">מתי ייכנס השאר</h3><div class="fnext">${later.map(m=>{const a=f(dueIn(m)).sort(by),o=a.filter(p=>p.kind==="org"),r=a.filter(p=>p.kind!=="org");
+      return `<section class="card"><div class="fhd"><h3>${mName(m)}</h3><b>${ILS(sum(a))}</b></div>${o.map(p=>`<p><span>${esc(p.client)}<small>${why(p)}</small></span><b>${ILS(p.amount)}</b></p>`).join("")}${r.length?`<p><span>${r.some(p=>p.kind==="one_on_one")?"מתאמנים וקבועים":"קבועים"}<small>${r.length} תשלומים חודשיים</small></span><b>${ILS(sum(r))}</b></p>`:""}${a.length?"":`<p class="muted">עוד אין</p>`}</section>`}).join("")}</div>`:""}
+    ${M>=now?block("סגור, בלי תאריך תשלום","העבודה סגורה. צריך לסכם מולם מתי משלמים.",noDate):""}
+    ${M>=now?block("עוד לא סגור","הצעות שמחכות לתשובה. לא נספר בשום סכום.",maybe):""}`};
+
+  const outHtml=()=>{
+    const A={shared:"משותף",business:"עסקי",personal_old:"פרטי ישן"},rows=X.filter(x=>ET==="all"||x.account===ET),g={};
+    rows.forEach(x=>{const k=x.category||"לבירור";(g[k]=g[k]||[]).push(x)});
+    const cats=Object.entries(g).map(([k,v])=>[k,sum(v),v]).sort((a,b)=>(a[0]==="לבירור")-(b[0]==="לבירור")||b[1]-a[1]),mx=Math.max(1,...cats.map(c=>c[1]));
+    const fm=(S.fin||[]).find(x=>x.month===M),plan=fm&&fm.plan_exp!=null?n(fm.plan_exp):null;
+    return `${seg("et",ET,[["all",`הכל <b>${ILS(out)}</b>`],...Object.keys(A).map(k=>[k,`${A[k]} <b>${ILS(sum(X.filter(x=>x.account===k)))}</b>`])],"fchips")}
+    ${rows.length?`<section class="card fbox"><div class="fhd"><h3>לאן הלך הכסף</h3><b>${ILS(sum(rows))}</b></div>${plan!=null&&ET==="all"?`<p class="fsub">בתכנון: ${ILS(plan)}</p>`:""}
+      ${cats.map(([k,v,l])=>`<details class="fcat${k==="לבירור"?" ask":""}"><summary><span>${esc(k)}</span><i aria-hidden="true"><u style="width:${Math.max(2,v/mx*100)}%"></u></i><b>${ILS(v)}</b></summary><ul>${l.slice().sort((a,b)=>n(b.amount)-n(a.amount)).map(x=>`<li><span>${esc(x.merchant||k)}</span><small>${esc(x.note||"")}${ET==="all"?" · "+A[x.account]:""}</small><b>${ILS(x.amount)}</b></li>`).join("")}</ul></details>`).join("")}</section>
+      <p class="fsub">קניות בכרטיס נספרות ביום הקנייה. העברות בין החשבונות שלך והשקעות לא נספרות.</p>`
+    :`<p class="card fempty">${M>now?"החודש עוד לא התחיל.":"אין נתוני הוצאות ל"+mName(M)+"."}${plan!=null?` בתכנון: ${ILS(plan)}.`:""}</p>`}`};
+
+  const F=(S.fin||[]).filter(x=>x.status==="done"||x.findings);
+  const rev=F.map(x=>`<details class="fcat"><summary><span>${mName(x.month)}</span><i></i><b>${x.status==="done"?"סגור":"תכנון"}</b></summary>
+    <ul>${[["הכנסות בתכנון",x.plan_income],["הוצאות בתכנון",x.plan_exp],["הוצאות עסק",x.exp_business],["הוצאות בית",x.exp_home],["יתרה בסוף החודש",x.balance_end]].filter(r=>r[1]!=null).map(r=>`<li><span>${r[0]}</span><small></small><b>${ILS(r[1])}</b></li>`).join("")}</ul>${x.findings?`<p class="fsub" style="white-space:pre-line">${esc(x.findings)}</p>`:""}</details>`).join("");
+  return `<div class="ftop">${seg("fv",V,[["in","הכנסות"],["out","הוצאות"]],"fseg")}
+    <div class="fmon"><button data-fm="${mAdd(M,-1)}" aria-label="חודש קודם">›</button><b>${mName(M)}</b><button data-fm="${mAdd(M,1)}" aria-label="חודש הבא">‹</button></div></div>
+  <div class="fhero">${V==="in"?`<div><span>נכנס</span><b>${ILS(inn)}</b></div><div><span>עוד צפוי</span><b>${ILS(exp)}</b></div>`:`<div><span>יצא</span><b>${ILS(out)}</b></div><div><span>נכנס</span><b>${ILS(inn)}</b></div>`}
+    <div class="facc">${acc.length?acc.map(a=>`<p><span>${esc(a.name)}</span><b>${ILS(a.balance)}</b></p>`).join("")+`<small>יתרות בבנק, ${fmtDate(asOf)}</small>`:""}</div></div>
+  ${V==="in"?inHtml():outHtml()}
+  ${rev?`<h3 class="fh">סיכומי חודש</h3><section class="card fbox">${rev}</section>`:""}`;
 }
 function wirePay(){
   const set=async(id,v)=>{const {data,error}=await sb.from("payments").update({paid_date:v,updated_at:new Date().toISOString()}).eq("id",id).select().single();
-    if(error)return toast("שגיאה: "+error.message);S.pay=S.pay.map(p=>p.id===data.id?data:p);toast(v?"סומן כנכנס ✔":"הוחזר ללא שולם");route()};
-  document.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{window.FT=b.dataset.ft;route()});
-  document.querySelectorAll("[data-et]").forEach(b=>b.onclick=()=>{window.ET=b.dataset.et;route()});
+    if(error)return toast("שגיאה: "+error.message);S.pay=S.pay.map(p=>p.id===data.id?data:p);toast(v?"סומן כנכנס ✔":"הסימון בוטל");route()};
+  [["fv","FV"],["ft","FT"],["et","ET"],["fm","FM"]].forEach(([a,k])=>document.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>{window[k]=b.dataset[a];route();const x=document.querySelector(a==="fm"?`.fmon button[aria-label="${b.getAttribute("aria-label")}"]`:`[data-${a}="${b.dataset[a]}"]`);if(x)x.focus({preventScroll:true})}));
   document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>set(+b.dataset.pay,today()));
   document.querySelectorAll("[data-unpay]").forEach(b=>b.onclick=()=>set(+b.dataset.unpay,null));
 }
