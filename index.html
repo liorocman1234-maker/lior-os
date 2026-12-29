@@ -205,6 +205,7 @@ async function boot(){
     const totp=(f?.totp||[]).find(x=>x.status==="verified");
     return totp?mfaView(totp.id):enrollView();
   }
+  try{const n=localStorage.getItem("lr_next");if(n==="/clinic/"){localStorage.removeItem("lr_next");location.replace(n);return}}catch(e){}
   await load(); route(); window.addEventListener("hashchange",route);
 }
 function shell(inner){app.innerHTML=`<div class="center"><div class="login"><img src="assets/logo-light.png" alt="ליאור רוכמן" width="97" height="70">${inner}</div></div>`}
@@ -539,7 +540,7 @@ function dept(id){
   ${(()=>{const dm=S.metrics.filter(m=>m.dept===id&&!m.id.startsWith("src_")&&!TECH.includes(m.id));return dm.length?`<div class="nums" style="margin-top:10px">${dm.slice(0,6).map(m=>`<div><b>${Number(m.value).toLocaleString("he-IL")}</b><span>${esc(m.label)}</span></div>`).join("")}</div>`:""})()}
   ${(()=>{if(id!==1)return "";const ch=S.metrics.filter(m=>m.id.startsWith("src_")).sort((a,b)=>b.value-a.value);const tot=ch.reduce((a,m)=>a+Number(m.value),0);if(!ch.length)return "";return `<h2>מאיפה הגיעו הלידים <small>7 ימים</small></h2><div class="card">${tot?ch.filter(m=>m.value>0).map(m=>`<div class="chrow"><span>${esc(m.label.replace("לידים 7 ימים: ",""))}</span><i style="width:${Math.round(m.value/tot*100)}%"></i><b>${m.value}</b></div>`).join(""):`<p class="muted">אין עדיין לידים עם מקור בשבוע האחרון</p>`}</div>`})()}
   ${id===4?financeView():""}
-  ${id===5?clientsView():""}
+  ${id===5?`<p style="margin:0 0 14px"><a class="btn" style="display:inline-flex;align-items:center;padding:0 18px;min-height:46px" href="/clinic/">לפתוח את הקליניקה</a></p>`+clientsView():""}
   <h2>מה מחכה לך <small>${waiting.length?waiting.length+" דברים":""}</small></h2>${waitingItems(waiting)}
   ${rooms.length?`<h2>לפתוח</h2><div class="rooms">${rooms.map(r=>`<a href="${esc(r.output)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a>`).join("")}</div>`:""}
   ${pfiles.length?`<h2>קבצים <small>לחיצה מעתיקה את הנתיב</small></h2><div class="rooms">${pfiles.map(r=>`<span class="path" data-copy="${esc(r.output||"")}">${esc(r.name)}</span>`).join("")}</div>`:""}`);
